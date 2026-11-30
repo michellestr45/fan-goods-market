@@ -232,15 +232,15 @@ const SearchPage = ({ setPage, setSelectedItem }) => {
   return (
     <div style={{ background: C.bg, minHeight: "100vh", paddingBottom: 90 }}>
       {/* Search bar */}
-      <div style={{ padding: "56px 16px 14px", background: C.bg }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 10, background: C.surface, border: `1px solid ${C.border}`, borderRadius: 12, padding: "10px 14px" }}>
+      <div style={{ padding: `${DESK ? "40px" : "56px"} ${PADX()} ${DESK ? "24px" : "14px"}`, background: C.bg }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 10, background: C.surface, border: `1px solid ${C.border}`, borderRadius: DESK ? 16 : 12, padding: DESK ? "16px 20px" : "10px 14px" }}>
           <svg width="16" height="16" viewBox="0 0 22 22" fill="none">
             <circle cx="10" cy="10" r="6" stroke={C.textTert} strokeWidth="1.8" />
             <line x1="14.5" y1="14.5" x2="19" y2="19" stroke={C.textTert} strokeWidth="1.8" strokeLinecap="round" />
           </svg>
           <input ref={inputRef} value={query} onChange={e => setQuery(e.target.value)}
             placeholder="Artist, album, member..."
-            style={{ flex: 1, border: "none", background: "none", fontSize: 14, outline: "none", fontFamily: "inherit", color: C.text }} />
+            style={{ flex: 1, border: "none", background: "none", fontSize: DESK ? 17 : 14, outline: "none", fontFamily: "inherit", color: C.text }} />
           {query.length > 0 && (
             <button onClick={() => setQuery("")} style={{ background: "none", border: "none", cursor: "pointer", color: C.textTert, fontSize: 14, padding: 0, lineHeight: 1 }}>✕</button>
           )}
@@ -252,12 +252,17 @@ const SearchPage = ({ setPage, setSelectedItem }) => {
         </div>
       </div>
 
-      <div style={{ padding: "0 16px" }}>
+      <div style={{ padding: `0 ${PADX()}` }}>
         {/* Search results — only shown when user is typing */}
         {showResults ? (
           results.length > 0 ? (
             <div>
               <p style={{ fontSize: 11, fontWeight: 700, color: C.textSec, letterSpacing: 0.8, margin: "4px 0 12px" }}>RESULTS</p>
+              {DESK ? (
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))", gap: 16 }}>
+                  {results.map(item => <TrendingCard key={item.id} big item={item} onClick={() => { setSelectedItem(item); setPage("item"); }} />)}
+                </div>
+              ) : (
               <div style={{ display: "flex", flexDirection: "column" }}>
                 {results.map((item, i) => (
                   <div key={item.id} onClick={() => { setSelectedItem(item); setPage("item"); }}
@@ -276,6 +281,7 @@ const SearchPage = ({ setPage, setSelectedItem }) => {
                   </div>
                 ))}
               </div>
+              )}
             </div>
           ) : (
             <div style={{ textAlign: "center", padding: "60px 0", color: C.textTert }}>
@@ -285,7 +291,8 @@ const SearchPage = ({ setPage, setSelectedItem }) => {
           )
         ) : (
           /* Empty state — clean, no products */
-          <div>
+          <div style={DESK ? { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 48, alignItems: "start" } : undefined}>
+            <div>
             {RECENT_SEARCHES.length > 0 && (
               <div style={{ marginBottom: 28 }}>
                 <p style={{ fontSize: 11, fontWeight: 700, color: C.textSec, letterSpacing: 0.8, margin: "4px 0 10px" }}>RECENT</p>
@@ -300,6 +307,8 @@ const SearchPage = ({ setPage, setSelectedItem }) => {
                 </div>
               </div>
             )}
+            </div>
+            <div>
             <p style={{ fontSize: 11, fontWeight: 700, color: C.textSec, letterSpacing: 0.8, margin: "0 0 12px" }}>POPULAR</p>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
               {["RIIZE Wonbin", "aespa Karina", "IVE Wonyoung", "NewJeans Haerin", "BTS Jimin", "Stray Kids Felix"].map(p => (
@@ -308,6 +317,7 @@ const SearchPage = ({ setPage, setSelectedItem }) => {
                   {p}
                 </button>
               ))}
+            </div>
             </div>
           </div>
         )}
@@ -532,7 +542,7 @@ const ItemPage = ({ item, goBack, navigate, watchIntent, desktop }) => {
 
   if (desktop) return (
     <div style={{ background: C.bg, minHeight: "100%", padding: "28px 40px 72px" }}>
-      <div style={{ maxWidth: 1120, margin: "0 auto" }}>
+      <div style={{ maxWidth: 1280, margin: "0 auto" }}>
         <button onClick={goBack} style={{ background: C.surface, border: `1px solid ${C.border}`, borderRadius: 20, padding: "8px 16px", cursor: "pointer", fontSize: 13, fontWeight: 600, color: C.text, fontFamily: "inherit", marginBottom: 24 }}>‹ Back</button>
         <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 5fr) minmax(0, 6fr)", gap: 48, alignItems: "start" }}>
           <div style={{ background: C.surfaceAlt, borderRadius: 24, border: `1px solid ${C.border}`, padding: "48px 24px 32px", display: "flex", flexDirection: "column", alignItems: "center", gap: 28 }}>
@@ -588,7 +598,7 @@ const ItemPage = ({ item, goBack, navigate, watchIntent, desktop }) => {
       </div>
 
       {/* Bottom CTAs */}
-      <div style={{ position: "fixed", bottom: NAV_H, left: "50%", transform: "translateX(-50%)", width: "min(390px, 100vw)", background: C.surface, borderTop: `1px solid ${C.border}`, padding: "12px 16px 12px", zIndex: 50 }}>
+      <div style={{ position: "fixed", bottom: NAV_H, left: "50%", transform: "translateX(-50%)", width: FRAME_W, background: C.surface, borderTop: `1px solid ${C.border}`, padding: "12px 16px 12px", zIndex: 50 }}>
         {ctaEl}
       </div>
     </div>
@@ -637,9 +647,9 @@ const CollectionPage = ({ setPage, setSelectedFolder, collBgPreset, setCollBgPre
   return (
     <div style={{ ...pageBgStyle, minHeight: "100vh", paddingBottom: 90, position: "relative" }}>
       {/* Opacity overlay — dims the background photo */}
-      {bgPhoto && <div style={{ position: "fixed", top: 0, left: "50%", transform: "translateX(-50%)", width: "min(390px, 100vw)", height: "100vh", background: C.bg, opacity: photoOverlayOpacity, zIndex: 0, pointerEvents: "none" }} />}
+      {bgPhoto && <div style={{ position: "fixed", top: 0, left: "50%", transform: "translateX(-50%)", width: FRAME_W, height: "100vh", background: C.bg, opacity: photoOverlayOpacity, zIndex: 0, pointerEvents: "none" }} />}
       <CollBgHearts patternColor={presets[bgPreset].patternColor} bgPhoto={bgPhoto} isDark={isDark} />
-      <div style={{ position: "relative", zIndex: 1, padding: "52px 16px 0" }}>
+      <div style={{ position: "relative", zIndex: 1, padding: `${DESK ? "36px" : "52px"} ${PADX()} 0` }}>
         {/* Header row */}
         <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 16 }}>
           <div style={{ width: 44, height: 44, borderRadius: "50%", background: isDark ? "rgba(255,255,255,0.18)" : "rgba(0,0,0,0.09)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14, fontWeight: 700, color: textOnBg }}>YJ</div>
@@ -725,7 +735,7 @@ const CollectionPage = ({ setPage, setSelectedFolder, collBgPreset, setCollBgPre
 
         {/* Folders */}
         <p style={{ fontSize: 12, fontWeight: 700, color: textSecOnBg, letterSpacing: 0.8, margin: "0 0 12px" }}>FOLDERS</p>
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+        <div style={{ display: "grid", gridTemplateColumns: DESK ? "repeat(auto-fill, minmax(220px, 1fr))" : "1fr 1fr", gap: DESK ? 16 : 12 }}>
           {COLLECTION_FOLDERS.map(folder => (
             <div key={folder.id} onClick={() => { setSelectedFolder(folder); setPage("folder"); }}
               style={{ background: cardBg, border: `1px solid ${cardBorder}`, backdropFilter: "blur(10px)", borderRadius: 14, overflow: "hidden", cursor: "pointer" }}>
@@ -771,11 +781,11 @@ const FolderPage = ({ folder, goBack, collBgPreset, collBgPhoto, collPhotoZoom, 
 
   return (
     <div style={{ ...pageBgStyle, minHeight: "100vh", paddingBottom: 110, position: "relative" }}>
-      {bgPhoto && <div style={{ position: "fixed", top: 0, left: "50%", transform: "translateX(-50%)", width: "min(390px, 100vw)", height: "100vh", background: C.bg, opacity: photoOverlayOpacity, zIndex: 0, pointerEvents: "none" }} />}
+      {bgPhoto && <div style={{ position: "fixed", top: 0, left: "50%", transform: "translateX(-50%)", width: FRAME_W, height: "100vh", background: C.bg, opacity: photoOverlayOpacity, zIndex: 0, pointerEvents: "none" }} />}
       <CollBgHearts patternColor={patternColor} bgPhoto={bgPhoto} isDark={isDark} />
       <div style={{ position: "relative", zIndex: 1 }}>
         {/* Header */}
-        <div style={{ padding: "52px 16px 12px", background: isDark ? "rgba(0,0,0,0.3)" : "rgba(255,255,255,0.7)", backdropFilter: "blur(12px)", borderBottom: `1px solid ${cardBorder}` }}>
+        <div style={{ padding: `${DESK ? "28px" : "52px"} ${PADX()} 12px`, background: isDark ? "rgba(0,0,0,0.3)" : "rgba(255,255,255,0.7)", backdropFilter: "blur(12px)", borderBottom: `1px solid ${cardBorder}` }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
             <button onClick={goBack} style={{ background: cardBg, border: `1px solid ${cardBorder}`, borderRadius: 20, width: 32, height: 32, cursor: "pointer", fontSize: 16, display: "flex", alignItems: "center", justifyContent: "center", color: textOnBg }}>‹</button>
             <p style={{ fontSize: 16, fontWeight: 700, margin: 0, color: textOnBg }}>{folder.name}</p>
@@ -800,14 +810,14 @@ const FolderPage = ({ folder, goBack, collBgPreset, collBgPhoto, collPhotoZoom, 
         </div>
 
         {/* Legend */}
-        <div style={{ display: "flex", gap: 14, padding: "12px 16px 8px", alignItems: "center" }}>
+        <div style={{ display: "flex", gap: 14, padding: `12px ${PADX()} 8px`, alignItems: "center" }}>
           <span style={{ fontSize: 12, color: textSecOnBg, display: "flex", alignItems: "center", gap: 4 }}><StatusDot status="private" size={8} /> Private</span>
           <span style={{ fontSize: 12, color: textSecOnBg, display: "flex", alignItems: "center", gap: 4 }}><StatusDot status="considering" size={8} /> Considering</span>
           <span style={{ fontSize: 12, color: textSecOnBg, display: "flex", alignItems: "center", gap: 4 }}><StatusDot status="ready" size={8} /> Ready to sell</span>
         </div>
 
         {/* Grid */}
-        <div style={{ padding: "0 16px", display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 10 }}>
+        <div style={{ padding: `0 ${PADX()}`, display: "grid", gridTemplateColumns: DESK ? "repeat(auto-fill, minmax(150px, 1fr))" : "1fr 1fr 1fr", gap: 10 }}>
           {filtered.map(item => (
             <div key={item.id} style={{ background: cardBg, border: `1px solid ${cardBorder}`, backdropFilter: "blur(8px)", borderRadius: 12, overflow: "hidden", position: "relative" }}>
               <div style={{ position: "absolute", top: 8, right: 8, zIndex: 1 }}>
@@ -831,7 +841,7 @@ const FolderPage = ({ folder, goBack, collBgPreset, collBgPhoto, collPhotoZoom, 
           const displayValue = displayItems.reduce((s, i) => s + i.avgPrice, 0);
           const filterLabel = filter === "All" ? `All ${folder.items.length} items` : `${displayItems.length} ${filter.toLowerCase()} items`;
           return (
-            <div style={{ margin: "20px 16px 0", background: cardBg, border: `1px solid ${cardBorder}`, backdropFilter: "blur(8px)", borderRadius: 14, padding: "16px 18px" }}>
+            <div style={{ margin: `20px ${PADX()} 0`, background: cardBg, border: `1px solid ${cardBorder}`, backdropFilter: "blur(8px)", borderRadius: 14, padding: "16px 18px" }}>
               <p style={{ fontSize: 12, color: textSecOnBg, margin: "0 0 4px", fontWeight: 500 }}>{folder.name} · {filterLabel}</p>
               <p style={{ fontSize: 22, fontWeight: 800, margin: 0, color: textOnBg }}>
                 ${displayValue.toLocaleString()}
@@ -931,6 +941,9 @@ const InboxPage = ({ setPage, openActivity, openChat }) => {
 // ─── Page: HOME ───────────────────────────────────────────────────────────
 // ─── Layout helpers (desktop vs mobile) ───────────────────────────────────
 let NAV_H = 72; // height of the bottom tab bar on mobile; 0 on desktop (set by App)
+let DESK = false; // true on desktop layout (set by App)
+let FRAME_W = "min(390px, 100vw)"; // width of fixed bars / backgrounds (set by App)
+const PADX = () => (DESK ? "max(40px, calc((100% - 1280px) / 2))" : "16px");
 
 const useIsDesktop = () => {
   const q = "(min-width: 1024px)";
@@ -1021,9 +1034,9 @@ const HOME_WATCH = [
 const TrendingCard = ({ item, onClick, big }) => (
   <div onClick={onClick} style={{ background: C.surface, borderRadius: 16, overflow: "hidden", cursor: "pointer", border: `1px solid ${C.borderLight}` }}>
     <div style={{ background: C.surfaceAlt, position: "relative", height: big ? 180 : 100, display: "flex", alignItems: "center", justifyContent: "center" }}>
-      <div style={{ position: "absolute", top: 10, right: 10, background: "rgba(255,255,255,0.9)", borderRadius: 20, padding: "2px 8px" }}>
+      {item.trend === "trending" && <div style={{ position: "absolute", top: 10, right: 10, background: "rgba(255,255,255,0.9)", borderRadius: 20, padding: "2px 8px" }}>
         <span style={{ fontSize: big ? 11 : 9, color: C.green, fontWeight: 700 }}>↑ trending</span>
-      </div>
+      </div>}
       <div style={{ width: big ? 96 : 55, height: big ? 134 : 77, background: "#E0DED8", borderRadius: big ? 8 : 6, border: `1px solid ${C.border}` }} />
     </div>
     <div style={{ padding: big ? "12px 14px 16px" : "8px 10px 12px" }}>
@@ -1057,7 +1070,7 @@ const HomeDesktop = ({ setPage, setSelectedItem, username }) => {
   const label = { fontSize: 12, fontWeight: 700, color: C.textSec, letterSpacing: 0.8, margin: "0 0 12px" };
   return (
     <div style={{ background: C.bg, minHeight: "100%", padding: "32px 40px 72px" }}>
-      <div style={{ maxWidth: 1120, margin: "0 auto", display: "flex", flexDirection: "column", gap: 40 }}>
+      <div style={{ maxWidth: 1280, margin: "0 auto", display: "flex", flexDirection: "column", gap: 40 }}>
         <HomeHero desktop username={username} activeCount={HOME_WATCH.length} />
         <div style={{ display: "grid", gridTemplateColumns: "320px minmax(0, 1fr)", gap: 40, alignItems: "start" }}>
           <div>
@@ -2004,7 +2017,7 @@ const SetIntentPage = ({ item, goBack }) => {
         )}
       </div>
 
-      <div style={{ position: "fixed", bottom: NAV_H, left: "50%", transform: "translateX(-50%)", width: "min(390px, 100vw)", background: C.surface, borderTop: `1px solid ${C.border}`, padding: "12px 16px 12px", zIndex: 50 }}>
+      <div style={{ position: "fixed", bottom: NAV_H, left: "50%", transform: "translateX(-50%)", width: FRAME_W, background: C.surface, borderTop: `1px solid ${C.border}`, padding: "12px 16px 12px", zIndex: 50 }}>
         <button onClick={() => selected && setSaved(true)}
           style={{ width: "100%", padding: "14px", background: selected ? C.text : C.border, border: "none", borderRadius: 12, fontSize: 15, fontWeight: 700, color: selected ? "#fff" : C.textTert, cursor: selected ? "pointer" : "default", fontFamily: "inherit", transition: "background 0.15s" }}>
           Confirm intent
@@ -2083,7 +2096,7 @@ const useCollBg = ({ collBgPreset, collBgPhoto, collPhotoZoom, collPhotoY, collP
 const CollBgHearts = ({ patternColor, bgPhoto, isDark }) => {
   if (bgPhoto || isDark) return null;
   return (
-    <div style={{ position: "fixed", top: 0, left: "50%", transform: "translateX(-50%)", width: "min(390px, 100vw)", height: "100vh", zIndex: 0, display: "flex", flexWrap: "wrap", padding: "50px 8px 90px", gap: 0, opacity: 0.35, overflow: "hidden", pointerEvents: "none" }}>
+    <div style={{ position: "fixed", top: 0, left: "50%", transform: "translateX(-50%)", width: FRAME_W, height: "100vh", zIndex: 0, display: "flex", flexWrap: "wrap", padding: "50px 8px 90px", gap: 0, opacity: 0.35, overflow: "hidden", pointerEvents: "none" }}>
       {Array.from({ length: 80 }).map((_, i) => (
         <span key={i} style={{ fontSize: 15, color: patternColor, width: "10%", textAlign: "center", lineHeight: "28px" }}>♥</span>
       ))}
@@ -2110,12 +2123,12 @@ const SeeAllPage = ({ goBack, setSelectedItem, navigate, collBgPreset, collBgPho
 
   return (
     <div style={{ ...pageBgStyle, minHeight: "100vh", paddingBottom: 90, position: "relative" }}>
-      {bgPhoto && <div style={{ position: "fixed", top: 0, left: "50%", transform: "translateX(-50%)", width: "min(390px, 100vw)", height: "100vh", background: C.bg, opacity: photoOverlayOpacity, zIndex: 0, pointerEvents: "none" }} />}
+      {bgPhoto && <div style={{ position: "fixed", top: 0, left: "50%", transform: "translateX(-50%)", width: FRAME_W, height: "100vh", background: C.bg, opacity: photoOverlayOpacity, zIndex: 0, pointerEvents: "none" }} />}
       <CollBgHearts patternColor={patternColor} bgPhoto={bgPhoto} isDark={isDark} />
 
       <div style={{ position: "relative", zIndex: 1 }}>
         {/* Header */}
-        <div style={{ padding: "52px 16px 12px", background: isDark ? "rgba(0,0,0,0.3)" : "rgba(255,255,255,0.7)", backdropFilter: "blur(12px)", borderBottom: `1px solid ${cardBorder}` }}>
+        <div style={{ padding: `${DESK ? "28px" : "52px"} ${PADX()} 12px`, background: isDark ? "rgba(0,0,0,0.3)" : "rgba(255,255,255,0.7)", backdropFilter: "blur(12px)", borderBottom: `1px solid ${cardBorder}` }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 14 }}>
             <button onClick={goBack} style={{ background: cardBg, border: `1px solid ${cardBorder}`, borderRadius: 20, width: 32, height: 32, cursor: "pointer", fontSize: 16, display: "flex", alignItems: "center", justifyContent: "center", color: textOnBg }}>‹</button>
             <h2 style={{ fontSize: 20, fontWeight: 700, margin: 0, color: textOnBg }}>All Items</h2>
@@ -2132,14 +2145,14 @@ const SeeAllPage = ({ goBack, setSelectedItem, navigate, collBgPreset, collBgPho
         </div>
 
         {/* Legend */}
-        <div style={{ display: "flex", gap: 14, padding: "10px 16px 6px" }}>
+        <div style={{ display: "flex", gap: 14, padding: `10px ${PADX()} 6px` }}>
           <span style={{ fontSize: 12, color: textSecOnBg, display: "flex", alignItems: "center", gap: 4 }}><StatusDot status="private" size={8} /> Private</span>
           <span style={{ fontSize: 12, color: textSecOnBg, display: "flex", alignItems: "center", gap: 4 }}><StatusDot status="considering" size={8} /> Considering</span>
           <span style={{ fontSize: 12, color: textSecOnBg, display: "flex", alignItems: "center", gap: 4 }}><StatusDot status="ready" size={8} /> Ready to sell</span>
         </div>
 
         {/* Grid */}
-        <div style={{ padding: "8px 16px 16px", display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 10 }}>
+        <div style={{ padding: `8px ${PADX()} 16px`, display: "grid", gridTemplateColumns: DESK ? "repeat(auto-fill, minmax(150px, 1fr))" : "1fr 1fr 1fr", gap: 10 }}>
           {filtered.map(item => (
             <div key={item.id} style={{ background: cardBg, border: `1px solid ${cardBorder}`, backdropFilter: "blur(8px)", borderRadius: 12, overflow: "hidden", position: "relative", cursor: "pointer" }}
               onClick={() => { const found = ITEMS.find(i => i.member === item.member); if (found) { setSelectedItem(found); navigate("item"); } }}>
@@ -2159,7 +2172,7 @@ const SeeAllPage = ({ goBack, setSelectedItem, navigate, collBgPreset, collBgPho
         </div>
 
         {/* Total Value Banner — follows current filter */}
-        <div style={{ margin: "0 16px 16px" }}>
+        <div style={{ margin: `0 ${PADX()} 16px` }}>
           <button onClick={() => setShowValue(v => !v)}
             style={{ width: "100%", background: cardBg, border: `1px solid ${cardBorder}`, backdropFilter: "blur(8px)", borderRadius: showValue ? "14px 14px 0 0" : 14, padding: "16px 18px", display: "flex", justifyContent: "space-between", alignItems: "center", cursor: "pointer", fontFamily: "inherit" }}>
             <div style={{ textAlign: "left" }}>
@@ -2352,6 +2365,7 @@ const MyListingsPage = ({ goBack, listings: MY_LISTINGS_DATA, setListings, onVie
 export default function App() {
   const isDesktop = useIsDesktop();
   NAV_H = isDesktop ? 0 : 72;
+  DESK = isDesktop;
   const [page, setPage] = useState("home");
   const [history, setHistory] = useState(["home"]);
   const [selectedItem, setSelectedItem] = useState(null);
@@ -2457,20 +2471,54 @@ export default function App() {
   const lastTab = [...history].reverse().find(p => navTabs.includes(p)) || "home";
   const activeTab = navTabs.includes(page) ? page : lastTab;
 
-  const DESKTOP_PAGES = ["home", "item", "item-watch"];
+  const FULL_PAGES = ["home", "item", "item-watch", "search", "collection", "folder", "see-all"];
+  const INBOX_PAGES = ["inbox", "activity", "chat"];
+  const PROFILE_PAGES = ["profile", "watchlist", "my-listings", "purchase-history"];
+  FRAME_W = !isDesktop ? "min(390px, 100vw)" : FULL_PAGES.includes(page) ? "100vw" : "min(760px, 100vw)";
+
+  const pane = (content, extra = {}) => (
+    <div style={{ position: "relative", overflow: "hidden", height: "100%", ...extra }}>
+      <div key={page} style={{ height: "100%", overflowY: "auto", overflowX: "hidden" }}>{content}</div>
+    </div>
+  );
+  const emptyPane = (text) => (
+    <div style={{ height: "100%", display: "flex", alignItems: "center", justifyContent: "center", color: C.textTert, fontSize: 14 }}>{text}</div>
+  );
+
+  const renderDesktop = () => {
+    if (FULL_PAGES.includes(page)) return pane(renderPage());
+    if (INBOX_PAGES.includes(page)) {
+      return (
+        <div style={{ display: "grid", gridTemplateColumns: "400px minmax(0, 1fr)", height: "100%" }}>
+          {pane(<InboxPage setPage={navigate} openActivity={t => { setActivityType(t); navigate("activity"); }} openChat={u => { setChatUser(u); navigate("chat"); }} />, { borderRight: `1px solid ${C.border}`, background: C.bg })}
+          {page === "inbox" ? emptyPane("Select a conversation or an activity card") : pane(renderPage(), { background: C.bg })}
+        </div>
+      );
+    }
+    if (PROFILE_PAGES.includes(page)) {
+      const right = page === "profile"
+        ? <WatchlistPage setPage={navigate} setSelectedItem={setSelectedItem} setWatchIntent={setWatchIntent} goBack={goBack} />
+        : renderPage();
+      return (
+        <div style={{ display: "grid", gridTemplateColumns: "400px minmax(0, 1fr)", height: "100%" }}>
+          {pane(<ProfilePage setPage={navigate} listings={myListings} />, { borderRight: `1px solid ${C.border}`, background: C.bg })}
+          {pane(right, { background: C.bg })}
+        </div>
+      );
+    }
+    // flows and lists: centered window
+    return (
+      <div style={{ height: "100%", background: "#E9E6E0", padding: "0 24px" }}>
+        {pane(renderPage(), { maxWidth: 760, margin: "0 auto", background: C.bg, borderLeft: `1px solid ${C.border}`, borderRight: `1px solid ${C.border}` })}
+      </div>
+    );
+  };
+
   if (isDesktop) return (
     <div style={{ fontFamily: "-apple-system, 'Helvetica Neue', sans-serif", background: C.bg, height: "100vh", display: "flex", flexDirection: "column" }}>
       <TopNav active={activeTab} setPage={navigate} />
       <div style={{ flex: 1, minHeight: 0, position: "relative" }}>
-        {DESKTOP_PAGES.includes(page) ? (
-          <div key={page} style={{ height: "100%", overflowY: "auto" }}>{renderPage()}</div>
-        ) : (
-          <div style={{ height: "100%", background: "#E9E6E0", overflow: "hidden" }}>
-            <div style={{ maxWidth: 480, height: "100%", margin: "0 auto", background: C.bg, position: "relative", overflow: "hidden", borderLeft: `1px solid ${C.border}`, borderRight: `1px solid ${C.border}` }}>
-              <div key={page} style={{ height: "100%", overflowY: "auto", overflowX: "hidden" }}>{renderPage()}</div>
-            </div>
-          </div>
-        )}
+        {renderDesktop()}
       </div>
     </div>
   );
