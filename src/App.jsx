@@ -1460,6 +1460,13 @@ const BuyListingsPage = ({ item, goBack, navigate, setSelectedListing }) => {
                 </div>
               ))}
             </div>
+            <div style={{ marginTop: 20, padding: 16, background: C.surface, borderRadius: 14, border: `1px solid ${C.border}`, textAlign: "center" }}>
+              <p style={{ fontSize: 13, color: C.textSec, margin: "0 0 12px", lineHeight: 1.6 }}>Not ready to buy yet? Set your intent and follow this card on your watchlist.</p>
+              <button onClick={() => navigate("set-intent")}
+                style={{ width: "100%", padding: "12px", background: C.surface, border: `1.5px solid ${C.border}`, borderRadius: 12, fontSize: 14, fontWeight: 700, color: C.text, cursor: "pointer", fontFamily: "inherit" }}>
+                Set my intent
+              </button>
+            </div>
           </>
         ) : (
           /* No listings state */
