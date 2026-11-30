@@ -26,7 +26,7 @@ const C = {
 // ─── Mock Data ─────────────────────────────────────────────────────────────
 const ITEMS = [
   {
-    id: 7, name: "Seunghan · RIIZE 1st · ver. A", group: "RIIZE", member: "Seunghan",
+    id: 7, name: "Sungchan · RIIZE 1st · ver. A", group: "RIIZE", member: "Sungchan",
     album: "RIIZE 1st", version: "ver. A", releaseDate: "2024.03.15",
     avgPrice: 800, trend: "normal", inMarket: 0,
     ready: 9, interested: 34, watching: 52,
@@ -117,10 +117,10 @@ const COLLECTION_FOLDERS = [
     id: "riize", name: "RIIZE",
     items: [
       { id: 101, group: "RIIZE", member: "Wonbin", name: "RIIZE 1st ver. A", avgPrice: 800, status: "ready" },
-      { id: 102, group: "RIIZE", member: "Seunghan", name: "RIIZE 1st ver. B", avgPrice: 620, status: "private" },
+      { id: 102, group: "RIIZE", member: "Sungchan", name: "RIIZE 1st ver. B", avgPrice: 620, status: "private" },
       { id: 103, group: "RIIZE", member: "Wonbin", name: "RIIZE 1st ver. C", avgPrice: 750, status: "considering" },
       { id: 104, group: "RIIZE", member: "Eunseok", name: "RIIZE 1st ver. D", avgPrice: 580, status: "private" },
-      { id: 105, group: "RIIZE", member: "Seunghan", name: "RIIZE 1st ver. A", avgPrice: 800, status: "private" },
+      { id: 105, group: "RIIZE", member: "Sungchan", name: "RIIZE 1st ver. A", avgPrice: 800, status: "private" },
     ],
   },
   {
@@ -978,9 +978,9 @@ let CUR = "yujin"; // current demo user (set by App)
 const DEMO_KEY = "fgm-demo-v1";
 const freshDemo = () => ({ user: "yujin", listings: [demoSeedListing(), ...MY_LISTINGS_DATA.map(l => ({ ...l, seller: "yujin" }))], chats: {}, chatRead: { yujin: 0, minji: 0 }, seedV: 2, intents: { yujin: {}, minji: {} }, notes: { yujin: [], minji: [] }, seen: { yujin: {}, minji: {} }, orders: [] });
 const svgUrl = (svg) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg).replace(/\(/g, "%28").replace(/\)/g, "%29").replace(/'/g, "%27")}`;
-const DEMO_FRONT = svgUrl('<svg xmlns="http://www.w3.org/2000/svg" width="330" height="510" viewBox="0 0 330 510"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#CDBBE6"/><stop offset="1" stop-color="#F4C9B4"/></linearGradient></defs><rect width="330" height="510" rx="22" fill="url(#g)"/><circle cx="165" cy="200" r="78" fill="#fff" fill-opacity="0.45"/><rect x="95" y="290" width="140" height="150" rx="70" fill="#fff" fill-opacity="0.45"/><text x="28" y="476" font-family="Helvetica, Arial, sans-serif" font-size="30" font-weight="700" fill="#fff">SEUNGHAN</text><text x="28" y="56" font-family="Helvetica, Arial, sans-serif" font-size="20" font-weight="700" fill="#fff" letter-spacing="3">RIIZE</text></svg>');
+const DEMO_FRONT = svgUrl('<svg xmlns="http://www.w3.org/2000/svg" width="330" height="510" viewBox="0 0 330 510"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#CDBBE6"/><stop offset="1" stop-color="#F4C9B4"/></linearGradient></defs><rect width="330" height="510" rx="22" fill="url(#g)"/><circle cx="165" cy="200" r="78" fill="#fff" fill-opacity="0.45"/><rect x="95" y="290" width="140" height="150" rx="70" fill="#fff" fill-opacity="0.45"/><text x="28" y="476" font-family="Helvetica, Arial, sans-serif" font-size="30" font-weight="700" fill="#fff">SUNGCHAN</text><text x="28" y="56" font-family="Helvetica, Arial, sans-serif" font-size="20" font-weight="700" fill="#fff" letter-spacing="3">RIIZE</text></svg>');
 const DEMO_BACK = svgUrl('<svg xmlns="http://www.w3.org/2000/svg" width="330" height="510" viewBox="0 0 330 510"><rect width="330" height="510" rx="22" fill="#F3EEE8"/><rect x="18" y="18" width="294" height="474" rx="14" fill="none" stroke="#D9CCE8" stroke-width="3"/><text x="165" y="245" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="34" font-weight="800" fill="#8B6FA8" letter-spacing="4">RIIZE</text><text x="165" y="285" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="18" fill="#8B6FA8">1st · ver. A</text></svg>');
-const demoSeedListing = () => ({ id: "L-demo-seunghan", itemId: 7, name: "Seunghan · RIIZE 1st · ver. A", group: "RIIZE", seller: "minji", price: 780, condition: "S",
+const demoSeedListing = () => ({ id: "L-demo-sungchan", itemId: 7, name: "Sungchan · RIIZE 1st · ver. A", group: "RIIZE", seller: "minji", price: 780, condition: "S",
   note: "Pulled from my own album, kept in a sleeve since day one.", ships: ["711"], front: DEMO_FRONT, back: DEMO_BACK, status: "active", watching: 52, interested: 34, ready: 9, createdAt: Date.now() });
 const chatKey = (a, b) => [a, b].sort().join("|");
 const otherOf = (u) => (u === "yujin" ? "minji" : "yujin");
@@ -995,7 +995,8 @@ const intentLevel = (d, u, id) => {
 const rowFromItem = (it, level) => ({ id: it.id, group: it.group, member: it.member, name: `${it.album} ${it.version}`, avgPrice: it.avgPrice, supply: it.inMarket || 0, intent: level, trend: it.trend, ready: it.ready, interested: it.interested });
 const loadDemo = () => {
   try {
-    const raw = window.localStorage.getItem(DEMO_KEY);
+    const raw0 = window.localStorage.getItem(DEMO_KEY);
+    const raw = raw0 && raw0.replace(/Seunghan/g, "Sungchan").replace(/SEUNGHAN/g, "SUNGCHAN").replace(/seunghan/g, "sungchan"); // name fix (RIIZE has no Seunghan)
     if (raw) { const d = JSON.parse(raw); if (d && d.user && USERS[d.user]) { const m = { ...freshDemo(), ...d }; if (!d.seedV) { m.listings = [demoSeedListing(), ...(d.listings || [])]; m.seedV = 2; } return m; } }
   } catch (e) { /* storage unavailable */ }
   return freshDemo();
@@ -1278,7 +1279,7 @@ const WATCHLIST_ITEMS = [
   { id: 2, group: "aespa", member: "Karina", name: "Armageddon ver. B", avgPrice: 1200, supply: 7, intent: "considering", trend: "trending", ready: 28, interested: 91 },
   { id: 3, group: "NewJeans", member: "Haerin", name: "OMG ver. C", avgPrice: 650, supply: 2, intent: "watching", trend: "normal", ready: 5, interested: 22 },
   { id: 4, group: "IVE", member: "Wonyoung", name: "I've IVE ver. A", avgPrice: 980, supply: 1, intent: "ready", trend: "trending", ready: 19, interested: 63 },
-  { id: 5, group: "RIIZE", member: "Seunghan", name: "RIIZE 1st ver. B", avgPrice: 620, supply: 5, intent: "watching", trend: "normal", ready: 8, interested: 30 },
+  { id: 5, group: "RIIZE", member: "Sungchan", name: "RIIZE 1st ver. B", avgPrice: 620, supply: 5, intent: "watching", trend: "normal", ready: 8, interested: 30 },
   { id: 6, group: "aespa", member: "Winter", name: "Girls ver. A", avgPrice: 850, supply: 4, intent: "considering", trend: "normal", ready: 14, interested: 52 },
 ];
 
@@ -2428,7 +2429,7 @@ const MY_LISTINGS_DATA = [
   { id: "ML2", name: "Karina · Armageddon · ver. B", group: "aespa", price: 1200, status: "pending", watching: 120, interested: 91, ready: 28, listedDays: 1 },
   { id: "ML3", name: "Haerin · OMG · ver. C", group: "NewJeans", price: 650, status: "active", watching: 48, interested: 22, ready: 5, listedDays: 7 },
   { id: "ML4", name: "Wonyoung · I've IVE · ver. A", group: "IVE", price: 980, status: "sold", watching: 95, interested: 63, ready: 19, listedDays: 14 },
-  { id: "ML5", name: "Seunghan · RIIZE 1st · ver. B", group: "RIIZE", price: 620, status: "active", watching: 30, interested: 14, ready: 4, listedDays: 5 },
+  { id: "ML5", name: "Sungchan · RIIZE 1st · ver. B", group: "RIIZE", price: 620, status: "active", watching: 30, interested: 14, ready: 4, listedDays: 5 },
 ];
 
 const PURCHASES_DATA = [
