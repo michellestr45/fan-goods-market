@@ -2809,6 +2809,7 @@ export default function App() {
         nd = { ...nd, listings: nd.listings.map(x => (x.id === l.id ? { ...x, status: "pending", buyer: d.user } : x)) };
         nd = notify(nd, l.sellerId, "trades", `${nm(d.user)} bought your ${it.name} for $${l.price.toLocaleString()}. Confirm the sale in My Listings.`);
       }
+      nd = notify(nd, d.user, "trades", `Purchase successful: you bought ${it.name} from ${l.seller} for $${o.total.toLocaleString()}. ${l.live ? "Waiting for the seller to confirm." : "The seller will ship it soon."}`);
       return nd;
     });
   };
