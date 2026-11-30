@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 
 // ─── Design Tokens (faithful to screenshots) ─────────────────────────────
 const C = {
@@ -319,7 +319,7 @@ const SearchPage = ({ setPage, setSelectedItem }) => {
 // ─── Page: ITEM DETAIL ────────────────────────────────────────────────────
 const INTENT_LABEL = { watching: "Watching", considering: "Considering", ready: "Ready to Buy" };
 
-const ItemPage = ({ item, goBack, navigate, watchIntent }) => {
+const ItemPage = ({ item, goBack, navigate, watchIntent, desktop }) => {
   const [sellOpen, setSellOpen] = useState(false);
   const [buyOpen, setBuyOpen] = useState(false);
   if (!item) return (
@@ -339,28 +339,12 @@ const ItemPage = ({ item, goBack, navigate, watchIntent }) => {
   const minD = 0, maxD = Math.max(...dem), rD = maxD - minD || 1;
   const demPts = dem.map((v, i) => `${(i / (dem.length - 1)) * 280},${chartH - ((v - minD) / rD) * (chartH - 8) - 4}`).join(" ");
 
-  return (
-    <div style={{ background: C.bg, minHeight: "100vh", paddingBottom: 190 }}>
-      {/* Back */}
+  const backEl = (<>
       <div style={{ padding: "52px 16px 10px", background: C.bg, display: "flex", alignItems: "center", gap: 10 }}>
         <button onClick={goBack} style={{ background: C.surface, border: `1px solid ${C.border}`, borderRadius: 20, width: 32, height: 32, cursor: "pointer", fontSize: 16, display: "flex", alignItems: "center", justifyContent: "center", color: C.text }}>‹</button>
       </div>
-
-      {/* Image area */}
-      <div style={{ background: C.surfaceAlt, display: "flex", alignItems: "center", justifyContent: "center", padding: "24px 0 16px", position: "relative" }}>
-        <div style={{ width: 140, height: 196, background: "#E0DED8", borderRadius: 10, border: `1px solid ${C.border}` }} />
-        {/* Demand pills below image */}
-        <div style={{ position: "absolute", bottom: -18, left: "50%", transform: "translateX(-50%)", background: C.surface, border: `1px solid ${C.border}`, borderRadius: 99, padding: "8px 18px", display: "flex", gap: 14, whiteSpace: "nowrap", boxShadow: "0 2px 10px rgba(0,0,0,0.08)" }}>
-          <span style={{ fontSize: 12, fontWeight: 600, color: C.green }}>● {item.ready} ready</span>
-          <span style={{ color: C.border }}>|</span>
-          <span style={{ fontSize: 12, fontWeight: 600, color: C.orange }}>● {item.interested} interested</span>
-          <span style={{ color: C.border }}>|</span>
-          <span style={{ fontSize: 12, color: C.textSec }}>● {item.watching} watching</span>
-        </div>
-      </div>
-
-      <div style={{ padding: "32px 16px 0" }}>
-        {/* Tags */}
+  </>);
+  const titleEl = (<>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 12 }}>
           {[item.group, "Photocard", item.album, item.version, "2024"].map(t => (
             <span key={t} style={{ padding: "4px 12px", borderRadius: 99, border: `1px solid ${C.border}`, fontSize: 12, color: C.text, background: C.surface }}>{t}</span>
@@ -371,7 +355,8 @@ const ItemPage = ({ item, goBack, navigate, watchIntent }) => {
         <h2 style={{ fontSize: 22, fontWeight: 700, margin: "0 0 4px", color: C.text, letterSpacing: -0.3 }}>{item.member} — {item.album}</h2>
         <p style={{ fontSize: 14, color: C.textSec, margin: "0 0 16px" }}>Photocard · {item.version}</p>
 
-        {/* 3 stats */}
+  </>);
+  const statsEl = (<>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 10, marginBottom: 20 }}>
           <div style={{ background: C.surface, borderRadius: 12, padding: "12px 12px" }}>
             <p style={{ fontSize: 11, color: C.textSec, margin: "0 0 4px" }}>Avg. price</p>
@@ -389,7 +374,8 @@ const ItemPage = ({ item, goBack, navigate, watchIntent }) => {
           </div>
         </div>
 
-        {/* Description */}
+  </>);
+  const descEl = (<>
         <p style={{ fontSize: 13, fontWeight: 700, color: C.text, letterSpacing: 0.5, margin: "0 0 10px" }}>DESCRIPTION</p>
         <div style={{ background: C.surface, borderRadius: 12, overflow: "hidden", marginBottom: 20 }}>
           {[
@@ -405,7 +391,8 @@ const ItemPage = ({ item, goBack, navigate, watchIntent }) => {
           ))}
         </div>
 
-        {/* Bid History Chart */}
+  </>);
+  const bidEl = (<>
         <p style={{ fontSize: 13, fontWeight: 700, color: C.text, letterSpacing: 0.5, margin: "0 0 10px" }}>BID HISTORY</p>
         <div style={{ background: C.surface, borderRadius: 12, padding: "16px 16px 12px", marginBottom: 20 }}>
           {/* Y-axis labels (price, low→high bottom to top) */}
@@ -438,7 +425,8 @@ const ItemPage = ({ item, goBack, navigate, watchIntent }) => {
           </div>
         </div>
 
-        {/* Demand Trend */}
+  </>);
+  const demandEl = (<>
         <p style={{ fontSize: 13, fontWeight: 700, color: C.text, letterSpacing: 0.5, margin: "0 0 10px" }}>DEMAND TREND (30 DAYS)</p>
         <div style={{ background: C.surface, borderRadius: 12, padding: "16px 16px 12px", marginBottom: 20 }}>
           <div style={{ display: "flex", gap: 0 }}>
@@ -479,7 +467,8 @@ const ItemPage = ({ item, goBack, navigate, watchIntent }) => {
           </div>
         </div>
 
-        {/* See Other Similar */}
+  </>);
+  const similarEl = (<>
         <p style={{ fontSize: 13, fontWeight: 700, color: C.text, letterSpacing: 0.5, margin: "0 0 10px" }}>SEE OTHER SIMILAR</p>
         <div style={{ display: "flex", gap: 10, overflowX: "auto", scrollbarWidth: "none", marginBottom: 24 }}>
           {item.similar.map((s, i) => (
@@ -494,10 +483,8 @@ const ItemPage = ({ item, goBack, navigate, watchIntent }) => {
             </div>
           ))}
         </div>
-      </div>
-
-      {/* Bottom CTAs */}
-      <div style={{ position: "fixed", bottom: 72, left: "50%", transform: "translateX(-50%)", width: "min(390px, 100vw)", background: C.surface, borderTop: `1px solid ${C.border}`, padding: "12px 16px 12px", zIndex: 50 }}>
+  </>);
+  const ctaEl = (<>
         {watchIntent ? (
           <>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 6 }}>
@@ -541,6 +528,68 @@ const ItemPage = ({ item, goBack, navigate, watchIntent }) => {
         </div>
           </>
         )}
+  </>);
+
+  if (desktop) return (
+    <div style={{ background: C.bg, minHeight: "100%", padding: "28px 40px 72px" }}>
+      <div style={{ maxWidth: 1120, margin: "0 auto" }}>
+        <button onClick={goBack} style={{ background: C.surface, border: `1px solid ${C.border}`, borderRadius: 20, padding: "8px 16px", cursor: "pointer", fontSize: 13, fontWeight: 600, color: C.text, fontFamily: "inherit", marginBottom: 24 }}>‹ Back</button>
+        <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 5fr) minmax(0, 6fr)", gap: 48, alignItems: "start" }}>
+          <div style={{ background: C.surfaceAlt, borderRadius: 24, border: `1px solid ${C.border}`, padding: "48px 24px 32px", display: "flex", flexDirection: "column", alignItems: "center", gap: 28 }}>
+            <div style={{ width: 240, height: 336, background: "#E0DED8", borderRadius: 14, border: `1px solid ${C.border}`, boxShadow: "0 18px 40px rgba(26,25,23,0.12)" }} />
+            <div style={{ background: C.surface, border: `1px solid ${C.border}`, borderRadius: 99, padding: "10px 22px", display: "flex", gap: 16, whiteSpace: "nowrap" }}>
+              <span style={{ fontSize: 13, fontWeight: 600, color: C.green }}>● {item.ready} ready</span>
+              <span style={{ color: C.border }}>|</span>
+              <span style={{ fontSize: 13, fontWeight: 600, color: C.orange }}>● {item.interested} interested</span>
+              <span style={{ color: C.border }}>|</span>
+              <span style={{ fontSize: 13, color: C.textSec }}>● {item.watching} watching</span>
+            </div>
+          </div>
+          <div>
+            {titleEl}
+            {statsEl}
+            <div style={{ background: C.surface, border: `1px solid ${C.border}`, borderRadius: 16, padding: 16 }}>
+              {ctaEl}
+            </div>
+          </div>
+        </div>
+        <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)", gap: 32, marginTop: 48 }}>
+          <div>{descEl}{similarEl}</div>
+          <div>{bidEl}{demandEl}</div>
+        </div>
+      </div>
+    </div>
+  );
+
+  return (
+    <div style={{ background: C.bg, minHeight: "100vh", paddingBottom: 190 }}>
+      {backEl}
+
+      {/* Image area */}
+      <div style={{ background: C.surfaceAlt, display: "flex", alignItems: "center", justifyContent: "center", padding: "24px 0 16px", position: "relative" }}>
+        <div style={{ width: 140, height: 196, background: "#E0DED8", borderRadius: 10, border: `1px solid ${C.border}` }} />
+        {/* Demand pills below image */}
+        <div style={{ position: "absolute", bottom: -18, left: "50%", transform: "translateX(-50%)", background: C.surface, border: `1px solid ${C.border}`, borderRadius: 99, padding: "8px 18px", display: "flex", gap: 14, whiteSpace: "nowrap", boxShadow: "0 2px 10px rgba(0,0,0,0.08)" }}>
+          <span style={{ fontSize: 12, fontWeight: 600, color: C.green }}>● {item.ready} ready</span>
+          <span style={{ color: C.border }}>|</span>
+          <span style={{ fontSize: 12, fontWeight: 600, color: C.orange }}>● {item.interested} interested</span>
+          <span style={{ color: C.border }}>|</span>
+          <span style={{ fontSize: 12, color: C.textSec }}>● {item.watching} watching</span>
+        </div>
+      </div>
+
+      <div style={{ padding: "32px 16px 0" }}>
+        {titleEl}
+        {statsEl}
+        {descEl}
+        {bidEl}
+        {demandEl}
+        {similarEl}
+      </div>
+
+      {/* Bottom CTAs */}
+      <div style={{ position: "fixed", bottom: NAV_H, left: "50%", transform: "translateX(-50%)", width: "min(390px, 100vw)", background: C.surface, borderTop: `1px solid ${C.border}`, padding: "12px 16px 12px", zIndex: 50 }}>
+        {ctaEl}
       </div>
     </div>
   );
@@ -880,59 +929,174 @@ const InboxPage = ({ setPage, openActivity, openChat }) => {
 };
 
 // ─── Page: HOME ───────────────────────────────────────────────────────────
-const HomePage = ({ setPage, setSelectedItem }) => {
+// ─── Layout helpers (desktop vs mobile) ───────────────────────────────────
+let NAV_H = 72; // height of the bottom tab bar on mobile; 0 on desktop (set by App)
+
+const useIsDesktop = () => {
+  const q = "(min-width: 1024px)";
+  const [is, setIs] = useState(() => typeof window !== "undefined" && window.matchMedia(q).matches);
+  useEffect(() => {
+    const m = window.matchMedia(q);
+    const on = () => setIs(m.matches);
+    m.addEventListener("change", on);
+    return () => m.removeEventListener("change", on);
+  }, []);
+  return is;
+};
+
+// ─── Top navigation (desktop) ─────────────────────────────────────────────
+const TopNav = ({ active, setPage, inboxBadge = 7 }) => {
+  const links = [{ id: "home", label: "Home" }, { id: "search", label: "Search" }, { id: "collection", label: "Collection" }];
+  return (
+    <div style={{ height: 64, flexShrink: 0, background: C.surface, borderBottom: `1px solid ${C.border}`, display: "flex", alignItems: "center", padding: "0 40px", gap: 40, position: "relative", zIndex: 100 }}>
+      <button onClick={() => setPage("home")} style={{ display: "flex", alignItems: "center", gap: 10, background: "none", border: "none", cursor: "pointer", padding: 0, fontFamily: "inherit" }}>
+        <span style={{ position: "relative", width: 26, height: 30 }}>
+          <span style={{ position: "absolute", left: 0, top: 2, width: 18, height: 26, borderRadius: 4, background: "#D9CCE8", transform: "rotate(-10deg)" }} />
+          <span style={{ position: "absolute", left: 7, top: 0, width: 18, height: 26, borderRadius: 4, background: C.text }} />
+        </span>
+        <span style={{ fontSize: 17, fontWeight: 800, letterSpacing: -0.4, color: C.text }}>Fan Goods Market</span>
+      </button>
+      <nav style={{ display: "flex", gap: 6 }}>
+        {links.map(l => {
+          const on = active === l.id;
+          return (
+            <button key={l.id} onClick={() => setPage(l.id)}
+              style={{ padding: "8px 14px", borderRadius: 99, border: "none", background: on ? C.surfaceAlt : "transparent", color: on ? C.text : C.textSec, fontSize: 14, fontWeight: on ? 700 : 500, cursor: "pointer", fontFamily: "inherit" }}>
+              {l.label}
+            </button>
+          );
+        })}
+      </nav>
+      <div style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 14 }}>
+        <button onClick={() => setPage("inbox")} aria-label="Inbox"
+          style={{ position: "relative", width: 40, height: 40, borderRadius: "50%", border: `1px solid ${active === "inbox" ? C.text : C.border}`, background: C.surface, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <InboxIcon active={active === "inbox"} badge={null} />
+          {inboxBadge ? <span style={{ position: "absolute", top: -3, right: -3, minWidth: 18, height: 18, borderRadius: 9, background: "#E84040", color: "#fff", fontSize: 10, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center", padding: "0 4px" }}>{inboxBadge}</span> : null}
+        </button>
+        <button onClick={() => setPage("profile")} aria-label="Profile"
+          style={{ width: 40, height: 40, borderRadius: "50%", border: `2px solid ${active === "profile" ? C.text : "transparent"}`, background: "#E8E1F0", color: C.text, fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>
+          YJ
+        </button>
+      </div>
+    </div>
+  );
+};
+
+// ─── Home hero (brand visual) ─────────────────────────────────────────────
+const HERO_CARDS = [
+  { tint: "#D9CCE8", rot: -14, x: 0, y: 18 },
+  { tint: "#F2D3C2", rot: 6, x: 1, y: 0 },
+  { tint: "#CFE1D4", rot: 18, x: 2, y: 26 },
+];
+
+const HomeHero = ({ desktop, username, activeCount }) => {
+  const cw = desktop ? 92 : 50, ch = Math.round(cw * 1.4), step = desktop ? 70 : 36;
+  return (
+    <div style={{ position: "relative", overflow: "hidden", borderRadius: desktop ? 28 : 20, background: "linear-gradient(120deg, #EEE7F5 0%, #F8E9DF 52%, #E5EFE7 100%)", padding: desktop ? "48px 48px" : "22px 20px", minHeight: desktop ? 220 : 128, display: "flex", alignItems: "center" }}>
+      {/* soft dots pattern */}
+      <div style={{ position: "absolute", inset: 0, backgroundImage: "radial-gradient(rgba(26,25,23,0.06) 1.2px, transparent 1.2px)", backgroundSize: desktop ? "18px 18px" : "14px 14px", pointerEvents: "none" }} />
+      <div style={{ position: "relative", zIndex: 1, maxWidth: desktop ? "55%" : "62%" }}>
+        <p style={{ fontSize: desktop ? 13 : 11, color: C.textSec, margin: "0 0 4px", letterSpacing: 0.8, fontWeight: 600 }}>GOOD MORNING</p>
+        <h1 style={{ fontSize: desktop ? 40 : 24, fontWeight: 800, margin: "0 0 8px", letterSpacing: desktop ? -1 : -0.5, color: C.text, lineHeight: 1.1, wordBreak: "break-word" }}>{username}</h1>
+        <p style={{ fontSize: desktop ? 15 : 12, color: C.textSec, margin: 0, lineHeight: 1.5 }}>{activeCount} cards on your watchlist have new activity.</p>
+      </div>
+      {/* tilted photocards */}
+      <div style={{ position: "absolute", right: desktop ? 56 : 14, top: "50%", transform: "translateY(-50%)", width: step * 2 + cw, height: ch + 30 }}>
+        {HERO_CARDS.map((c, i) => (
+          <div key={i} style={{ position: "absolute", left: c.x * step, top: c.y * (desktop ? 1 : 0.55), width: cw, height: ch, borderRadius: desktop ? 12 : 7, background: "#fff", padding: desktop ? 7 : 4, boxShadow: "0 10px 24px rgba(26,25,23,0.12)", transform: `rotate(${c.rot}deg)` }}>
+            <div style={{ width: "100%", height: "100%", borderRadius: desktop ? 8 : 5, background: c.tint }} />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+const HOME_WATCH = [
+  { name: "Wonbin · RIIZE 1st · ver. A", group: "RIIZE", change: "+$120", up: true, note: "Price up 17% this week" },
+  { name: "Karina · Armageddon · ver. B", group: "aespa", change: "+28 interested", up: true, note: "91 buyers interested" },
+  { name: "Haerin · OMG · ver. C", group: "NewJeans", change: "-$50", up: false, note: "Price dropped, 2 new listings" },
+];
+
+const TrendingCard = ({ item, onClick, big }) => (
+  <div onClick={onClick} style={{ background: C.surface, borderRadius: 16, overflow: "hidden", cursor: "pointer", border: `1px solid ${C.borderLight}` }}>
+    <div style={{ background: C.surfaceAlt, position: "relative", height: big ? 180 : 100, display: "flex", alignItems: "center", justifyContent: "center" }}>
+      <div style={{ position: "absolute", top: 10, right: 10, background: "rgba(255,255,255,0.9)", borderRadius: 20, padding: "2px 8px" }}>
+        <span style={{ fontSize: big ? 11 : 9, color: C.green, fontWeight: 700 }}>↑ trending</span>
+      </div>
+      <div style={{ width: big ? 96 : 55, height: big ? 134 : 77, background: "#E0DED8", borderRadius: big ? 8 : 6, border: `1px solid ${C.border}` }} />
+    </div>
+    <div style={{ padding: big ? "12px 14px 16px" : "8px 10px 12px" }}>
+      <p style={{ fontSize: big ? 12 : 10, color: C.textSec, margin: "0 0 2px" }}>{item.group}</p>
+      <p style={{ fontSize: big ? 14 : 12, fontWeight: 700, margin: "0 0 6px", lineHeight: 1.3, color: C.text }}>{item.name}</p>
+      <p style={{ fontSize: big ? 17 : 14, fontWeight: 700, margin: "0 0 4px" }}>avg. ${item.avgPrice.toLocaleString()}</p>
+      <p style={{ fontSize: big ? 12 : 11, margin: 0 }}>
+        <span style={{ color: C.green }}>● {item.ready} ready</span>
+        {" · "}
+        <span style={{ color: C.orange }}>● {item.interested} interested</span>
+      </p>
+    </div>
+  </div>
+);
+
+const WatchRow = ({ w, onClick }) => (
+  <div onClick={onClick} style={{ background: C.surface, borderRadius: 12, padding: "12px 14px", display: "flex", alignItems: "center", gap: 12, cursor: "pointer" }}>
+    <div style={{ width: 40, height: 40, background: C.surfaceAlt, borderRadius: 8, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+      <div style={{ width: 24, height: 34, background: "#E0DED8", borderRadius: 4, border: `1px solid ${C.border}` }} />
+    </div>
+    <div style={{ flex: 1, minWidth: 0 }}>
+      <p style={{ fontSize: 13, fontWeight: 600, margin: 0, color: C.text }}>{w.name}</p>
+      <p style={{ fontSize: 11, color: C.textSec, margin: "2px 0 0" }}>{w.note}</p>
+    </div>
+    <span style={{ fontSize: 12, fontWeight: 700, color: w.up ? C.green : C.orange, flexShrink: 0 }}>{w.change}</span>
+  </div>
+);
+
+const HomeDesktop = ({ setPage, setSelectedItem, username }) => {
+  const open = (it) => { setSelectedItem(it); setPage("item"); };
+  const label = { fontSize: 12, fontWeight: 700, color: C.textSec, letterSpacing: 0.8, margin: "0 0 12px" };
+  return (
+    <div style={{ background: C.bg, minHeight: "100%", padding: "32px 40px 72px" }}>
+      <div style={{ maxWidth: 1120, margin: "0 auto", display: "flex", flexDirection: "column", gap: 40 }}>
+        <HomeHero desktop username={username} activeCount={HOME_WATCH.length} />
+        <div style={{ display: "grid", gridTemplateColumns: "320px minmax(0, 1fr)", gap: 40, alignItems: "start" }}>
+          <div>
+            <p style={label}>YOUR WATCHLIST</p>
+            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+              {HOME_WATCH.map((w, i) => <WatchRow key={i} w={w} onClick={() => open(ITEMS.find(it => it.group === w.group) || ITEMS[0])} />)}
+            </div>
+          </div>
+          <div>
+            <p style={label}>TRENDING NOW</p>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))", gap: 16 }}>
+              {ITEMS.filter(i => i.trend === "trending").map(item => <TrendingCard key={item.id} big item={item} onClick={() => open(item)} />)}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const HomePage = ({ setPage, setSelectedItem, desktop, username = "yujin_collects" }) => {
+  if (desktop) return <HomeDesktop setPage={setPage} setSelectedItem={setSelectedItem} username={username} />;
+  const open = (it) => { setSelectedItem(it); setPage("item"); };
+  const label = { fontSize: 12, fontWeight: 700, color: C.textSec, letterSpacing: 0.8, margin: "0 0 10px" };
   return (
     <div style={{ background: C.bg, minHeight: "100vh", paddingBottom: 90 }}>
-      <div style={{ padding: "56px 16px 16px" }}>
-        <p style={{ fontSize: 11, color: C.textSec, margin: "0 0 2px", letterSpacing: 0.5, fontWeight: 500 }}>GOOD MORNING</p>
-        <h1 style={{ fontSize: 26, fontWeight: 700, margin: "0 0 24px", letterSpacing: -0.5, color: C.text }}>yujin_collects</h1>
-
-        {/* My watchlist activity */}
-        <p style={{ fontSize: 12, fontWeight: 700, color: C.textSec, letterSpacing: 0.8, margin: "0 0 10px" }}>YOUR WATCHLIST</p>
-        <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 24 }}>
-          {[
-            { name: "Wonbin · RIIZE 1st · ver. A", group: "RIIZE", change: "+$120", up: true, note: "Price up 17% this week" },
-            { name: "Karina · Armageddon · ver. B", group: "aespa", change: "+28 interested", up: true, note: "91 buyers interested" },
-            { name: "Haerin · OMG · ver. C", group: "NewJeans", change: "-$50", up: false, note: "Price dropped, 2 new listings" },
-          ].map((w, i) => (
-            <div key={i} onClick={() => { setSelectedItem(ITEMS.find(it => it.group === w.group) || ITEMS[0]); setPage("item"); }}
-              style={{ background: C.surface, borderRadius: 12, padding: "12px 14px", display: "flex", alignItems: "center", gap: 12, cursor: "pointer" }}>
-              <div style={{ width: 40, height: 40, background: C.surfaceAlt, borderRadius: 8, display: "flex", alignItems: "center", justifyContent: "center" }}>
-                <div style={{ width: 24, height: 34, background: "#E0DED8", borderRadius: 4, border: `1px solid ${C.border}` }} />
-              </div>
-              <div style={{ flex: 1 }}>
-                <p style={{ fontSize: 13, fontWeight: 600, margin: 0, color: C.text }}>{w.name}</p>
-                <p style={{ fontSize: 11, color: C.textSec, margin: "2px 0 0" }}>{w.note}</p>
-              </div>
-              <span style={{ fontSize: 12, fontWeight: 700, color: w.up ? C.green : C.orange, flexShrink: 0 }}>{w.change}</span>
-            </div>
-          ))}
+      <div style={{ padding: "52px 16px 16px" }}>
+        <div style={{ marginBottom: 24 }}>
+          <HomeHero username={username} activeCount={HOME_WATCH.length} />
         </div>
 
-        {/* Trending now */}
-        <p style={{ fontSize: 12, fontWeight: 700, color: C.textSec, letterSpacing: 0.8, margin: "0 0 12px" }}>TRENDING NOW</p>
+        <p style={label}>YOUR WATCHLIST</p>
+        <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 24 }}>
+          {HOME_WATCH.map((w, i) => <WatchRow key={i} w={w} onClick={() => open(ITEMS.find(it => it.group === w.group) || ITEMS[0])} />)}
+        </div>
+
+        <p style={{ ...label, margin: "0 0 12px" }}>TRENDING NOW</p>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
-          {ITEMS.filter(i => i.trend === "trending").map(item => (
-            <div key={item.id} onClick={() => { setSelectedItem(item); setPage("item"); }}
-              style={{ background: C.surface, borderRadius: 14, overflow: "hidden", cursor: "pointer" }}>
-              <div style={{ background: C.surfaceAlt, padding: "14px", position: "relative", height: 100, display: "flex", alignItems: "center", justifyContent: "center" }}>
-                <div style={{ position: "absolute", top: 8, right: 8, background: "rgba(255,255,255,0.9)", borderRadius: 20, padding: "2px 8px" }}>
-                  <span style={{ fontSize: 9, color: C.green, fontWeight: 700 }}>↑ trending</span>
-                </div>
-                <div style={{ width: 55, height: 77, background: "#E0DED8", borderRadius: 6, border: `1px solid ${C.border}` }} />
-              </div>
-              <div style={{ padding: "8px 10px 12px" }}>
-                <p style={{ fontSize: 10, color: C.textSec, margin: "0 0 2px" }}>{item.group}</p>
-                <p style={{ fontSize: 12, fontWeight: 700, margin: "0 0 5px", lineHeight: 1.3, color: C.text }}>{item.name}</p>
-                <p style={{ fontSize: 14, fontWeight: 700, margin: "0 0 4px" }}>avg. ${item.avgPrice.toLocaleString()}</p>
-                <p style={{ fontSize: 11, margin: 0 }}>
-                  <span style={{ color: C.green }}>● {item.ready} ready</span>
-                  {" · "}
-                  <span style={{ color: C.orange }}>● {item.interested} interested</span>
-                </p>
-              </div>
-            </div>
-          ))}
+          {ITEMS.filter(i => i.trend === "trending").map(item => <TrendingCard key={item.id} item={item} onClick={() => open(item)} />)}
         </div>
       </div>
     </div>
@@ -1278,7 +1442,7 @@ const BuyNowPage = ({ item, listing, goBack, navigate }) => {
       </div>
 
       {/* Bottom button */}
-      <div style={{ position: "absolute", bottom: 72, left: 0, right: 0, padding: "12px 16px", background: C.bg, borderTop: `1px solid ${C.border}` }}>
+      <div style={{ position: "absolute", bottom: NAV_H, left: 0, right: 0, padding: "12px 16px", background: C.bg, borderTop: `1px solid ${C.border}` }}>
         <button onClick={() => navigate("checkout")}
           style={{ width: "100%", padding: "14px", background: C.green, border: "none", borderRadius: 12, fontSize: 15, fontWeight: 700, color: "#fff", cursor: "pointer", fontFamily: "inherit" }}>
           Buy for ${listing.price.toLocaleString()}
@@ -1349,7 +1513,7 @@ const CheckoutPage = ({ item, listing, goBack, navigate, setOrder }) => {
           <div style={{ display: "flex", justifyContent: "space-between", fontSize: 16, fontWeight: 800, paddingTop: 10, borderTop: `1px solid ${C.borderLight}` }}><span>Total</span><span>${total.toLocaleString()}</span></div>
         </div>
       </div>
-      <div style={{ position: "absolute", bottom: 72, left: 0, right: 0, padding: "12px 16px", background: C.bg, borderTop: `1px solid ${C.border}` }}>
+      <div style={{ position: "absolute", bottom: NAV_H, left: 0, right: 0, padding: "12px 16px", background: C.bg, borderTop: `1px solid ${C.border}` }}>
         <button disabled={!ready}
           onClick={() => { setOrder({ ship: shipOpt.label, pay: PAYMENT_OPTIONS.find(p => p.id === pay).label, total }); navigate("purchase-done"); }}
           style={{ width: "100%", padding: "14px", background: ready ? C.green : C.border, border: "none", borderRadius: 12, fontSize: 15, fontWeight: 700, color: ready ? "#fff" : C.textTert, cursor: ready ? "pointer" : "default", fontFamily: "inherit" }}>
@@ -1531,7 +1695,7 @@ const NewListingPage = ({ item, goBack, onPublish }) => {
         )}
       </div>
 
-      <div style={{ position: "absolute", bottom: 72, left: 0, right: 0, padding: "12px 16px", background: C.bg, borderTop: `1px solid ${C.border}` }}>
+      <div style={{ position: "absolute", bottom: NAV_H, left: 0, right: 0, padding: "12px 16px", background: C.bg, borderTop: `1px solid ${C.border}` }}>
         <button disabled={!canNext} onClick={next}
           style={{ width: "100%", padding: "14px", background: canNext ? (isLast ? C.green : C.text) : C.border, border: "none", borderRadius: 12, fontSize: 15, fontWeight: 700, color: canNext ? "#fff" : C.textTert, cursor: canNext ? "pointer" : "default", fontFamily: "inherit" }}>
           {isLast ? "Publish listing" : step === 4 && !note.trim() ? "Skip" : "Next"}
@@ -1594,7 +1758,7 @@ const ConfirmBuyerPage = ({ item, buyer, goBack, onConfirm }) => {
         </div>
         <p style={{ fontSize: 12, color: C.textSec, margin: 0, lineHeight: 1.6 }}>Once you confirm, {buyer.user} will be notified to complete payment.</p>
       </div>
-      <div style={{ position: "absolute", bottom: 72, left: 0, right: 0, padding: "12px 16px", background: C.bg, borderTop: `1px solid ${C.border}` }}>
+      <div style={{ position: "absolute", bottom: NAV_H, left: 0, right: 0, padding: "12px 16px", background: C.bg, borderTop: `1px solid ${C.border}` }}>
         <button onClick={onConfirm}
           style={{ width: "100%", padding: "14px", background: C.green, border: "none", borderRadius: 12, fontSize: 15, fontWeight: 700, color: "#fff", cursor: "pointer", fontFamily: "inherit" }}>
           Sell to {buyer.user} for ${buyer.offer.toLocaleString()}
@@ -1729,7 +1893,7 @@ const ChatPage = ({ user, goBack }) => {
           </div>
         ))}
       </div>
-      <div style={{ position: "absolute", bottom: 72, left: 0, right: 0, padding: "10px 16px", background: C.surface, borderTop: `1px solid ${C.border}`, display: "flex", gap: 8 }}>
+      <div style={{ position: "absolute", bottom: NAV_H, left: 0, right: 0, padding: "10px 16px", background: C.surface, borderTop: `1px solid ${C.border}`, display: "flex", gap: 8 }}>
         <input value={text} onChange={e => setText(e.target.value)} onKeyDown={e => e.key === "Enter" && send()} placeholder="Message..."
           style={{ flex: 1, minWidth: 0, padding: "10px 14px", borderRadius: 20, border: `1px solid ${C.border}`, background: C.bg, fontSize: 14, fontFamily: "inherit", outline: "none" }} />
         <button onClick={send} style={{ padding: "0 16px", borderRadius: 20, border: "none", background: text.trim() ? C.text : C.border, color: text.trim() ? "#fff" : C.textTert, fontSize: 14, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>Send</button>
@@ -1840,7 +2004,7 @@ const SetIntentPage = ({ item, goBack }) => {
         )}
       </div>
 
-      <div style={{ position: "fixed", bottom: 72, left: "50%", transform: "translateX(-50%)", width: "min(390px, 100vw)", background: C.surface, borderTop: `1px solid ${C.border}`, padding: "12px 16px 12px", zIndex: 50 }}>
+      <div style={{ position: "fixed", bottom: NAV_H, left: "50%", transform: "translateX(-50%)", width: "min(390px, 100vw)", background: C.surface, borderTop: `1px solid ${C.border}`, padding: "12px 16px 12px", zIndex: 50 }}>
         <button onClick={() => selected && setSaved(true)}
           style={{ width: "100%", padding: "14px", background: selected ? C.text : C.border, border: "none", borderRadius: 12, fontSize: 15, fontWeight: 700, color: selected ? "#fff" : C.textTert, cursor: selected ? "pointer" : "default", fontFamily: "inherit", transition: "background 0.15s" }}>
           Confirm intent
@@ -2186,6 +2350,8 @@ const MyListingsPage = ({ goBack, listings: MY_LISTINGS_DATA, setListings, onVie
   );
 };
 export default function App() {
+  const isDesktop = useIsDesktop();
+  NAV_H = isDesktop ? 0 : 72;
   const [page, setPage] = useState("home");
   const [history, setHistory] = useState(["home"]);
   const [selectedItem, setSelectedItem] = useState(null);
@@ -2258,10 +2424,10 @@ export default function App() {
   const renderPage = () => {
     const collBgProps = { collBgPreset, setCollBgPreset, collBgPhoto, setCollBgPhoto, collPhotoZoom, setCollPhotoZoom, collPhotoY, setCollPhotoY, collPhotoOpacity, setCollPhotoOpacity };
     switch (page) {
-      case "home": return <HomePage setPage={navigate} setSelectedItem={setSelectedItemAndNav} />;
+      case "home": return <HomePage setPage={navigate} setSelectedItem={setSelectedItemAndNav} desktop={isDesktop} />;
       case "search": return <SearchPage setPage={navigate} setSelectedItem={setSelectedItemAndNav} />;
-      case "item": return <ItemPage item={selectedItem} goBack={goBack} navigate={navigate} />;
-      case "item-watch": return <ItemPage item={selectedItem} goBack={goBack} navigate={navigate} watchIntent={watchIntent} />;
+      case "item": return <ItemPage item={selectedItem} goBack={goBack} navigate={navigate} desktop={isDesktop} />;
+      case "item-watch": return <ItemPage item={selectedItem} goBack={goBack} navigate={navigate} watchIntent={watchIntent} desktop={isDesktop} />;
       case "collection": return <CollectionPage setPage={navigate} setSelectedFolder={setSelectedFolder} {...collBgProps} />;
       case "folder": return <FolderPage folder={selectedFolder} goBack={goBack} collBgPreset={collBgPreset} collBgPhoto={collBgPhoto} collPhotoZoom={collPhotoZoom} collPhotoY={collPhotoY} collPhotoOpacity={collPhotoOpacity} />;
       case "see-all": return <SeeAllPage goBack={goBack} setSelectedItem={setSelectedItem} navigate={navigate} collBgPreset={collBgPreset} collBgPhoto={collBgPhoto} collPhotoZoom={collPhotoZoom} collPhotoY={collPhotoY} collPhotoOpacity={collPhotoOpacity} />;
@@ -2290,6 +2456,24 @@ export default function App() {
 
   const lastTab = [...history].reverse().find(p => navTabs.includes(p)) || "home";
   const activeTab = navTabs.includes(page) ? page : lastTab;
+
+  const DESKTOP_PAGES = ["home", "item", "item-watch"];
+  if (isDesktop) return (
+    <div style={{ fontFamily: "-apple-system, 'Helvetica Neue', sans-serif", background: C.bg, height: "100vh", display: "flex", flexDirection: "column" }}>
+      <TopNav active={activeTab} setPage={navigate} />
+      <div style={{ flex: 1, minHeight: 0, position: "relative" }}>
+        {DESKTOP_PAGES.includes(page) ? (
+          <div key={page} style={{ height: "100%", overflowY: "auto" }}>{renderPage()}</div>
+        ) : (
+          <div style={{ height: "100%", background: "#E9E6E0", overflow: "hidden" }}>
+            <div style={{ maxWidth: 480, height: "100%", margin: "0 auto", background: C.bg, position: "relative", overflow: "hidden", borderLeft: `1px solid ${C.border}`, borderRight: `1px solid ${C.border}` }}>
+              <div key={page} style={{ height: "100%", overflowY: "auto", overflowX: "hidden" }}>{renderPage()}</div>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
 
   return (
     <div style={{ fontFamily: "-apple-system, 'Helvetica Neue', sans-serif", background: "#D8D5CE", minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center" }}>
