@@ -1565,9 +1565,11 @@ const BackHeader = ({ title, sub, goBack }) => (
 const BuyNowPage = ({ item, listing, goBack, navigate, openChat }) => {
   if (!item || !listing) return null;
   const cond = CONDITION_INFO[listing.condition];
+  const mine = (listing.sellerId || listing.seller) === CUR;
+  const st = listing.status || "active";
   return (
     <div style={{ background: C.bg, minHeight: "100vh", paddingBottom: 170 }}>
-      <BackHeader title="Buy Now" sub={item.name} goBack={goBack} />
+      <BackHeader title={mine ? "Your listing" : "Buy Now"} sub={item.name} goBack={goBack} />
       <div style={{ padding: 16, display: "flex", flexDirection: "column", gap: 16 }}>
         {/* Photos: front & back */}
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
@@ -1623,6 +1625,15 @@ const BuyNowPage = ({ item, listing, goBack, navigate, openChat }) => {
 
       {/* Bottom button */}
       <div style={{ position: "absolute", bottom: NAV_H, left: 0, right: 0, padding: "12px 16px", background: C.bg, borderTop: `1px solid ${C.border}` }}>
+        {mine ? (
+          <div style={{ padding: "14px", borderRadius: 12, background: C.surfaceAlt, textAlign: "center", fontSize: 14, fontWeight: 600, color: C.textSec }}>
+            {st === "active" ? "This is your listing. Buyers see this page." : st === "pending" ? "Bought by a buyer. Confirm the sale in My Listings." : "Sold"}
+          </div>
+        ) : st !== "active" ? (
+          <div style={{ padding: "14px", borderRadius: 12, background: C.surfaceAlt, textAlign: "center", fontSize: 14, fontWeight: 600, color: C.textSec }}>
+            {st === "pending" ? "Sale pending" : "Sold"}
+          </div>
+        ) : (
         <div style={{ display: "flex", gap: 10 }}>
         {openChat && <button onClick={() => openChat(chatTarget(listing), listingCard(item, listing))}
           style={{ flexShrink: 0, padding: "14px 18px", background: C.surface, border: `1.5px solid ${C.border}`, borderRadius: 12, fontSize: 15, fontWeight: 700, color: C.text, cursor: "pointer", fontFamily: "inherit" }}>
@@ -1633,6 +1644,7 @@ const BuyNowPage = ({ item, listing, goBack, navigate, openChat }) => {
           Buy for ${listing.price.toLocaleString()}
         </button>
         </div>
+        )}
       </div>
     </div>
   );
@@ -2780,9 +2792,9 @@ export default function App() {
       seen: { ...(d.seen || {}), [d.user]: { ...((d.seen || {})[d.user] || {}), [type]: true } } })),
     saveIntent: (item, level, offer) => setDemo(d => ({ ...d, intents: { ...d.intents, [d.user]: { ...(d.intents[d.user] || {}),
       [item.id]: { level, offer: Number(offer) || null, row: rowFromItem(item, level) } } } })),
-    liveFor: (item) => (item ? liveActive(item.id).map(l => ({ id: l.id, seller: nm(l.seller), sellerId: l.seller, initials: ini(l.seller), color: USERS[l.seller].bg, textColor: USERS[l.seller].fg,
-      trades: 0, rating: "New", condition: l.condition, price: l.price, note: l.note, front: l.front, back: l.back, live: true })) : []),
+    liveFor: (item) => (item ? liveActive(item.id).map(toBuyListing) : []),
   };
+  // ──
   // item as others see it: static listings plus live ones
   const withLive = (it) => (it ? { ...it, inMarket: (it.inMarket || 0) + liveActive(it.id).length } : it);
   // add the other demo user as a ready buyer when their intent is Ready to Buy
@@ -2807,6 +2819,10 @@ export default function App() {
     return nd;
   });
 
+  function toBuyListing(l) {
+    return { id: l.id, seller: nm(l.seller), sellerId: l.seller, initials: ini(l.seller), color: USERS[l.seller].bg, textColor: USERS[l.seller].fg,
+      trades: 0, rating: "New", condition: l.condition, price: l.price, note: l.note, front: l.front, back: l.back, live: true, status: l.status };
+  }
   const itemForListing = (l) => {
     const found = ITEMS.find(i => (l.itemId && i.id === l.itemId) || i.name === l.name);
     if (found) return found;
@@ -2867,11 +2883,23 @@ export default function App() {
     if (!it) return;
     setSelectedItem(it);
     const l = c.listing;
-    const stored = l && l.live ? demo.listings.find(x => x.id === l.id) : null;
-    const forSale = l && (!l.live || (stored && stored.status === "active"));
-    if (forSale && (l.sellerId || l.seller) !== user) { setSelectedListing(l); navigate("buy-now"); }
-    else navigate("item");
+    if (!l) { navigate("item"); return; }
+    const stored = l.live ? demo.listings.find(x => x.id === l.id) : null;
+    setSelectedListing(stored ? toBuyListing(stored) : l);
+    navigate("buy-now");
   };
+  useEffect(() => {
+    const m = (window.location.hash || "").match(/^#\/listing\/(.+)$/);
+    const stored = m && demo.listings.find(x => x.id === decodeURIComponent(m[1]) && x.itemId);
+    const it = stored && ITEMS.find(i => i.id === stored.itemId);
+    if (it) { setSelectedItem(it); setSelectedListing(toBuyListing(stored)); setHistory(["home", "buy-now"]); setPage("buy-now"); }
+  }, []);
+  useEffect(() => {
+    try {
+      const want = page === "buy-now" && selectedListing ? `#/listing/${selectedListing.id}` : "";
+      if (window.location.hash !== want) window.history.replaceState(null, "", want || window.location.pathname + window.location.search);
+    } catch (e) { /* history unavailable */ }
+  }, [page, selectedListing]);
   const resetNav = () => { setHistory(["home"]); setPage("home"); setSelectedItem(null); setSelectedListing(null); setSelectedBuyer(null); };
   const switchUser = (u) => { setDemo(d => ({ ...d, user: u })); resetNav(); };
   const resetDemo = () => { setDemo(freshDemo()); resetNav(); };
