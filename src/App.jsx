@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, createContext, useContext } from "react";
 
 // ─── Design Tokens (faithful to screenshots) ─────────────────────────────
 const C = {
@@ -652,9 +652,9 @@ const CollectionPage = ({ setPage, setSelectedFolder, collBgPreset, setCollBgPre
       <div style={{ position: "relative", zIndex: 1, padding: `${DESK ? "36px" : "52px"} ${PADX()} 0` }}>
         {/* Header row */}
         <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 16 }}>
-          <div style={{ width: 44, height: 44, borderRadius: "50%", background: isDark ? "rgba(255,255,255,0.18)" : "rgba(0,0,0,0.09)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14, fontWeight: 700, color: textOnBg }}>YJ</div>
+          <div style={{ width: 44, height: 44, borderRadius: "50%", background: isDark ? "rgba(255,255,255,0.18)" : "rgba(0,0,0,0.09)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14, fontWeight: 700, color: textOnBg }}>{USERS[CUR].initials}</div>
           <div>
-            <p style={{ fontSize: 16, fontWeight: 700, margin: 0, color: textOnBg }}>yujin_collects</p>
+            <p style={{ fontSize: 16, fontWeight: 700, margin: 0, color: textOnBg }}>{CUR}</p>
             <p style={{ fontSize: 12, color: textSecOnBg, margin: "2px 0 0" }}>4 folders · 24 items</p>
           </div>
           <button onClick={() => setShowCustomise(!showCustomise)}
@@ -792,9 +792,9 @@ const FolderPage = ({ folder, goBack, collBgPreset, collBgPhoto, collPhotoZoom, 
           </div>
           {/* User row */}
           <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 14 }}>
-            <div style={{ width: 36, height: 36, borderRadius: "50%", background: isDark ? "rgba(255,255,255,0.18)" : "rgba(0,0,0,0.08)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, fontWeight: 700, color: textOnBg }}>YJ</div>
+            <div style={{ width: 36, height: 36, borderRadius: "50%", background: isDark ? "rgba(255,255,255,0.18)" : "rgba(0,0,0,0.08)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, fontWeight: 700, color: textOnBg }}>{USERS[CUR].initials}</div>
             <div>
-              <p style={{ fontSize: 14, fontWeight: 700, margin: 0, color: textOnBg }}>yujin_collects</p>
+              <p style={{ fontSize: 14, fontWeight: 700, margin: 0, color: textOnBg }}>{CUR}</p>
               <p style={{ fontSize: 11, color: textSecOnBg, margin: "2px 0 0" }}>{folder.items.length} items · {folder.name}</p>
             </div>
           </div>
@@ -873,14 +873,15 @@ const FolderPage = ({ folder, goBack, collBgPreset, collBgPhoto, collPhotoZoom, 
 
 // ─── Page: INBOX ──────────────────────────────────────────────────────────
 const InboxPage = ({ setPage, openActivity, openChat }) => {
+  const dx = useDemo();
 
   const activityCards = [
-    { id: "trades", label: "Trades", icon: "✅", badge: 2, color: "#E8F4EE", iconBg: "#C8EED8" },
-    { id: "watchlist", label: "Watchlist", icon: "🤍", badge: 5, color: "#FEE8F0", iconBg: "#FBCEDE" },
-    { id: "system", label: "System", icon: "🔔", badge: null, color: "#E8F0FB", iconBg: "#C8D8F5" },
+    { id: "trades", label: "Trades", icon: "✅", badge: dx.badge("trades"), color: "#E8F4EE", iconBg: "#C8EED8" },
+    { id: "watchlist", label: "Watchlist", icon: "🤍", badge: dx.badge("watchlist"), color: "#FEE8F0", iconBg: "#FBCEDE" },
+    { id: "system", label: "System", icon: "🔔", badge: dx.badge("system"), color: "#E8F0FB", iconBg: "#C8D8F5" },
   ];
 
-  const messages = [
+  const messages = CUR !== "yujin" ? [] : [
     { initials: "KM", color: "#E8EAF6", textColor: C.blue, user: "kim_merch", msg: "Ok sounds good, I'll transfer now", time: "2m ago", unread: true },
     { initials: "SY", color: "#E8F4EE", textColor: C.green, user: "soyeon_fan", msg: "Is the condition really A? Can you send ...", time: "1h ago", unread: true },
     { initials: "PJ", color: "#FDF0E6", textColor: C.orange, user: "pjcollects", msg: "Sure, let me check my collection first", time: "3h ago", unread: false },
@@ -932,6 +933,7 @@ const InboxPage = ({ setPage, openActivity, openChat }) => {
               {m.unread && <div style={{ width: 8, height: 8, borderRadius: "50%", background: C.blue, flexShrink: 0 }} />}
             </div>
           ))}
+          {messages.length === 0 && <p style={{ fontSize: 13, color: C.textSec, margin: "6px 0 0" }}>No messages yet.</p>}
         </div>
       </div>
     </div>
@@ -944,6 +946,102 @@ let NAV_H = 72; // height of the bottom tab bar on mobile; 0 on desktop (set by 
 let DESK = false; // true on desktop layout (set by App)
 let FRAME_W = "min(390px, 100vw)"; // width of fixed bars / backgrounds (set by App)
 const PADX = () => (DESK ? "max(40px, calc((100% - 1280px) / 2))" : "16px");
+
+// ─── Demo users & simulated trading (saved in this browser) ───────────────
+const USERS = {
+  yujin: { name: "yujin", initials: "YJ", bg: "#F2EEF8", fg: "#8B6FA8" },
+  minji: { name: "minji", initials: "MJ", bg: "#E8F4EE", fg: "#3A7D54" },
+};
+let CUR = "yujin"; // current demo user (set by App)
+const DEMO_KEY = "fgm-demo-v1";
+const freshDemo = () => ({ user: "yujin", listings: MY_LISTINGS_DATA.map(l => ({ ...l, seller: "yujin" })), intents: { yujin: {}, minji: {} }, notes: { yujin: [], minji: [] }, seen: { yujin: {}, minji: {} }, orders: [] });
+const otherOf = (u) => (u === "yujin" ? "minji" : "yujin");
+const todayStr = () => new Date().toLocaleDateString("en-US", { month: "short", day: "numeric" });
+const notify = (d, to, type, text) => ({ ...d, notes: { ...d.notes, [to]: [{ id: `N-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, type, text, ts: Date.now(), unread: true }, ...(d.notes[to] || [])] } });
+const intentLevel = (d, u, id) => {
+  const live = d.intents[u] && d.intents[u][id];
+  if (live) return live.level;
+  if (u === "yujin") { const w = WATCHLIST_ITEMS.find(x => x.id === id); return w ? w.intent : null; }
+  return null;
+};
+const rowFromItem = (it, level) => ({ id: it.id, group: it.group, member: it.member, name: `${it.album} ${it.version}`, avgPrice: it.avgPrice, supply: it.inMarket || 0, intent: level, trend: it.trend, ready: it.ready, interested: it.interested });
+const loadDemo = () => {
+  try {
+    const raw = window.localStorage.getItem(DEMO_KEY);
+    if (raw) { const d = JSON.parse(raw); if (d && d.user && USERS[d.user]) return { ...freshDemo(), ...d }; }
+  } catch (e) { /* storage unavailable */ }
+  return freshDemo();
+};
+const relTime = (ts) => {
+  const m = Math.floor((Date.now() - ts) / 60000);
+  if (m < 1) return "Just now";
+  if (m < 60) return `${m}m ago`;
+  const h = Math.floor(m / 60);
+  if (h < 24) return `${h}h ago`;
+  return `${Math.floor(h / 24)}d ago`;
+};
+const DemoCtx = createContext(null);
+const useDemo = () => useContext(DemoCtx);
+
+// shrink an uploaded photo so it fits in browser storage
+const shrinkImage = (dataUrl, max = 480) => new Promise(resolve => {
+  const img = new Image();
+  img.onload = () => {
+    const k = Math.min(1, max / Math.max(img.width, img.height));
+    const c = document.createElement("canvas");
+    c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    try { resolve(c.toDataURL("image/jpeg", 0.8)); } catch (e) { resolve(dataUrl); }
+  };
+  img.onerror = () => resolve(dataUrl);
+  img.src = dataUrl;
+});
+
+// ─── Floating demo switcher ───────────────────────────────────────────────
+const DemoSwitcher = ({ user, onSwitch, onReset }) => {
+  const [open, setOpen] = useState(false);
+  const [confirmReset, setConfirmReset] = useState(false);
+  const u = USERS[user];
+  const pos = DESK
+    ? { right: 24, bottom: 24 }
+    : { right: "calc(50vw - min(195px, 50vw) + 12px)", top: 10 };
+  return (
+    <div style={{ position: "fixed", zIndex: 300, ...pos, display: "flex", flexDirection: DESK ? "column-reverse" : "column", alignItems: "flex-end", gap: 8 }}>
+      <button onClick={() => { setOpen(o => !o); setConfirmReset(false); }}
+        style={{ display: "flex", alignItems: "center", gap: 8, padding: DESK ? "8px 14px 8px 8px" : "5px 10px 5px 5px", borderRadius: 99, border: `1px solid ${C.border}`, background: C.surface, boxShadow: "0 6px 20px rgba(26,25,23,0.14)", cursor: "pointer", fontFamily: "inherit" }}>
+        <span style={{ width: DESK ? 28 : 22, height: DESK ? 28 : 22, borderRadius: "50%", background: u.bg, color: u.fg, fontSize: DESK ? 11 : 9, fontWeight: 800, display: "flex", alignItems: "center", justifyContent: "center" }}>{u.initials}</span>
+        <span style={{ fontSize: DESK ? 13 : 11, color: C.text }}><span style={{ color: C.textSec }}>Demo · </span><b>{u.name}</b> ⇄</span>
+      </button>
+      {open && (
+        <div style={{ width: 240, background: C.surface, border: `1px solid ${C.border}`, borderRadius: 14, boxShadow: "0 12px 32px rgba(26,25,23,0.16)", overflow: "hidden" }}>
+          <p style={{ fontSize: 11, fontWeight: 700, color: C.textSec, letterSpacing: 0.8, margin: 0, padding: "12px 14px 6px" }}>SWITCH USER</p>
+          {Object.values(USERS).map(x => (
+            <button key={x.name} onClick={() => { setOpen(false); if (x.name !== user) onSwitch(x.name); }}
+              style={{ width: "100%", display: "flex", alignItems: "center", gap: 10, padding: "10px 14px", background: x.name === user ? C.surfaceAlt : "none", border: "none", cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
+              <span style={{ width: 28, height: 28, borderRadius: "50%", background: x.bg, color: x.fg, fontSize: 11, fontWeight: 800, display: "flex", alignItems: "center", justifyContent: "center" }}>{x.initials}</span>
+              <span style={{ flex: 1, fontSize: 14, fontWeight: 600, color: C.text }}>{x.name}</span>
+              {x.name === user && <span style={{ fontSize: 13, color: C.green }}>✓</span>}
+            </button>
+          ))}
+          <div style={{ borderTop: `1px solid ${C.borderLight}`, padding: "10px 14px 12px" }}>
+            {!confirmReset ? (
+              <button onClick={() => setConfirmReset(true)} style={{ background: "none", border: "none", padding: 0, fontSize: 13, fontWeight: 600, color: C.orange, cursor: "pointer", fontFamily: "inherit" }}>Reset demo</button>
+            ) : (
+              <div>
+                <p style={{ fontSize: 12, color: C.textSec, margin: "0 0 8px", lineHeight: 1.5 }}>Clear all listings, orders and notifications created in this demo?</p>
+                <div style={{ display: "flex", gap: 8 }}>
+                  <button onClick={() => setConfirmReset(false)} style={{ flex: 1, padding: "7px", borderRadius: 8, border: `1px solid ${C.border}`, background: "none", fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: "inherit", color: C.text }}>Cancel</button>
+                  <button onClick={() => { setOpen(false); setConfirmReset(false); onReset(); }} style={{ flex: 1, padding: "7px", borderRadius: 8, border: "none", background: C.orange, color: "#fff", fontSize: 12, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>Reset</button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
 
 const useIsDesktop = () => {
   const q = "(min-width: 1024px)";
@@ -988,7 +1086,7 @@ const TopNav = ({ active, setPage, inboxBadge = 7 }) => {
         </button>
         <button onClick={() => setPage("profile")} aria-label="Profile"
           style={{ width: 40, height: 40, borderRadius: "50%", border: `2px solid ${active === "profile" ? C.text : "transparent"}`, background: "#E8E1F0", color: C.text, fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>
-          YJ
+          {USERS[CUR].initials}
         </button>
       </div>
     </div>
@@ -1011,7 +1109,7 @@ const HomeHero = ({ desktop, username, activeCount }) => {
       <div style={{ position: "relative", zIndex: 1, maxWidth: desktop ? "55%" : "62%" }}>
         <p style={{ fontSize: desktop ? 13 : 11, color: C.textSec, margin: "0 0 4px", letterSpacing: 0.8, fontWeight: 600 }}>GOOD MORNING</p>
         <h1 style={{ fontSize: desktop ? 40 : 24, fontWeight: 800, margin: "0 0 8px", letterSpacing: desktop ? -1 : -0.5, color: C.text, lineHeight: 1.1, wordBreak: "break-word" }}>{username}</h1>
-        <p style={{ fontSize: desktop ? 15 : 12, color: C.textSec, margin: 0, lineHeight: 1.5 }}>{activeCount} cards on your watchlist have new activity.</p>
+        <p style={{ fontSize: desktop ? 15 : 12, color: C.textSec, margin: 0, lineHeight: 1.5 }}>{activeCount ? `${activeCount} card${activeCount !== 1 ? "s" : ""} on your watchlist ${activeCount !== 1 ? "have" : "has"} new activity.` : "Find a card you love and set your intent to start."}</p>
       </div>
       {/* tilted photocards */}
       <div style={{ position: "absolute", right: desktop ? 56 : 14, top: "50%", transform: "translateY(-50%)", width: step * 2 + cw, height: ch + 30 }}>
@@ -1066,17 +1164,19 @@ const WatchRow = ({ w, onClick }) => (
 );
 
 const HomeDesktop = ({ setPage, setSelectedItem, username }) => {
+  const homeWatch = useDemo().homeWatch;
   const open = (it) => { setSelectedItem(it); setPage("item"); };
   const label = { fontSize: 12, fontWeight: 700, color: C.textSec, letterSpacing: 0.8, margin: "0 0 12px" };
   return (
     <div style={{ background: C.bg, minHeight: "100%", padding: "32px 40px 72px" }}>
       <div style={{ maxWidth: 1280, margin: "0 auto", display: "flex", flexDirection: "column", gap: 40 }}>
-        <HomeHero desktop username={username} activeCount={HOME_WATCH.length} />
+        <HomeHero desktop username={username} activeCount={homeWatch.length} />
         <div style={{ display: "grid", gridTemplateColumns: "320px minmax(0, 1fr)", gap: 40, alignItems: "start" }}>
           <div>
             <p style={label}>YOUR WATCHLIST</p>
             <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-              {HOME_WATCH.map((w, i) => <WatchRow key={i} w={w} onClick={() => open(ITEMS.find(it => it.group === w.group) || ITEMS[0])} />)}
+              {homeWatch.map((w, i) => <WatchRow key={i} w={w} onClick={() => open(w.item || ITEMS.find(it => it.group === w.group) || ITEMS[0])} />)}
+          {homeWatch.length === 0 && <p style={{ fontSize: 13, color: C.textSec, margin: 0, lineHeight: 1.6 }}>No cards yet. Open any card and set your intent to follow it here.</p>}
             </div>
           </div>
           <div>
@@ -1091,7 +1191,8 @@ const HomeDesktop = ({ setPage, setSelectedItem, username }) => {
   );
 };
 
-const HomePage = ({ setPage, setSelectedItem, desktop, username = "yujin_collects" }) => {
+const HomePage = ({ setPage, setSelectedItem, desktop, username = CUR }) => {
+  const homeWatch = useDemo().homeWatch;
   if (desktop) return <HomeDesktop setPage={setPage} setSelectedItem={setSelectedItem} username={username} />;
   const open = (it) => { setSelectedItem(it); setPage("item"); };
   const label = { fontSize: 12, fontWeight: 700, color: C.textSec, letterSpacing: 0.8, margin: "0 0 10px" };
@@ -1099,12 +1200,13 @@ const HomePage = ({ setPage, setSelectedItem, desktop, username = "yujin_collect
     <div style={{ background: C.bg, minHeight: "100vh", paddingBottom: 90 }}>
       <div style={{ padding: "52px 16px 16px" }}>
         <div style={{ marginBottom: 24 }}>
-          <HomeHero username={username} activeCount={HOME_WATCH.length} />
+          <HomeHero username={username} activeCount={homeWatch.length} />
         </div>
 
         <p style={label}>YOUR WATCHLIST</p>
         <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 24 }}>
-          {HOME_WATCH.map((w, i) => <WatchRow key={i} w={w} onClick={() => open(ITEMS.find(it => it.group === w.group) || ITEMS[0])} />)}
+          {homeWatch.map((w, i) => <WatchRow key={i} w={w} onClick={() => open(w.item || ITEMS.find(it => it.group === w.group) || ITEMS[0])} />)}
+          {homeWatch.length === 0 && <p style={{ fontSize: 13, color: C.textSec, margin: 0, lineHeight: 1.6 }}>No cards yet. Open any card and set your intent to follow it here.</p>}
         </div>
 
         <p style={{ ...label, margin: "0 0 12px" }}>TRENDING NOW</p>
@@ -1144,6 +1246,7 @@ const watchItemToItem = (w) => {
 };
 
 const WatchlistPage = ({ setPage, setSelectedItem, setWatchIntent, goBack }) => {
+  const WL = useDemo().watchItems;
   const [filter, setFilter] = useState("all");
   const [notifyOn, setNotifyOn] = useState({});
 
@@ -1154,7 +1257,7 @@ const WatchlistPage = ({ setPage, setSelectedItem, setWatchIntent, goBack }) => 
     { id: "ready",       label: "Ready to Buy" },
   ];
 
-  const filtered = filter === "all" ? WATCHLIST_ITEMS : WATCHLIST_ITEMS.filter(i => i.intent === filter);
+  const filtered = filter === "all" ? WL : WL.filter(i => i.intent === filter);
 
   return (
     <div style={{ background: C.bg, minHeight: "100vh", paddingBottom: 90 }}>
@@ -1162,7 +1265,7 @@ const WatchlistPage = ({ setPage, setSelectedItem, setWatchIntent, goBack }) => 
         <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 14 }}>
           <button onClick={goBack} style={{ background: C.surfaceAlt, border: "none", borderRadius: 20, width: 32, height: 32, cursor: "pointer", fontSize: 16, display: "flex", alignItems: "center", justifyContent: "center" }}>‹</button>
           <h2 style={{ fontSize: 20, fontWeight: 700, margin: 0, letterSpacing: -0.3 }}>My Watchlist</h2>
-          <span style={{ marginLeft: "auto", fontSize: 12, color: C.textSec }}>{WATCHLIST_ITEMS.length} items</span>
+          <span style={{ marginLeft: "auto", fontSize: 12, color: C.textSec }}>{WL.length} items</span>
         </div>
         <div style={{ display: "flex", gap: 14, marginBottom: 12 }}>
           {Object.entries(INTENT_CONFIG).map(([k, v]) => (
@@ -1298,13 +1401,14 @@ const SellBuyersPage = ({ item, goBack, navigate, onChoose, fromListing }) => {
 
 // ─── Page: BUY LISTINGS ───────────────────────────────────────────────────
 const BuyListingsPage = ({ item, goBack, navigate, setSelectedListing }) => {
-  const hasListings = item && item.inMarket > 0;
+  const live = useDemo().liveFor(item);
 
   const MOCK_LISTINGS = item ? [
     { id: "L1", seller: "kim_merch",    initials: "KM", color: "#E8EAF6", textColor: C.blue,   trades: 32, rating: 4.9, condition: "A", price: item.avgPrice,       note: "Ships within 2 days" },
     { id: "L2", seller: "soyeon_fan",   initials: "SY", color: "#E8F4EE", textColor: C.green,  trades: 18, rating: 4.7, condition: "S", price: item.avgPrice + 120, note: "Mint condition, original sleeve" },
     { id: "L3", seller: "pjcollects",   initials: "PJ", color: "#FDF0E6", textColor: C.orange, trades: 5,  rating: 4.5, condition: "B", price: item.avgPrice - 50,  note: "Light storage marks on back" },
-  ].slice(0, item.inMarket) : [];
+  ].slice(0, item.inMarket).concat(live) : [];
+  const hasListings = MOCK_LISTINGS.length > 0;
 
   return (
     <div style={{ background: C.bg, minHeight: "100vh", paddingBottom: 90 }}>
@@ -1341,7 +1445,7 @@ const BuyListingsPage = ({ item, goBack, navigate, setSelectedListing }) => {
                   </div>
                   {/* Note */}
                   <div style={{ padding: "0 16px 10px" }}>
-                    <p style={{ fontSize: 12, color: C.textSec, margin: 0, fontStyle: "italic" }}>"{l.note}"</p>
+                    <p style={{ fontSize: 12, color: C.textSec, margin: 0, fontStyle: "italic" }}>{l.note ? `"${l.note}"` : "No note"}</p>
                   </div>
                   {/* Actions */}
                   <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", borderTop: `1px solid ${C.borderLight}` }}>
@@ -1406,8 +1510,8 @@ const BuyNowPage = ({ item, listing, goBack, navigate }) => {
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
           {["Front", "Back"].map(side => (
             <div key={side} style={{ background: C.surface, borderRadius: 14, border: `1px solid ${C.border}`, padding: 12, textAlign: "center" }}>
-              <div style={{ aspectRatio: "55 / 85", background: side === "Front" ? "#E0DED8" : "#EAE8E3", borderRadius: 8, border: `1px solid ${C.border}`, display: "flex", alignItems: "center", justifyContent: "center", color: C.textTert, fontSize: 12 }}>
-                Seller photo
+              <div style={{ aspectRatio: "55 / 85", background: listing[side.toLowerCase()] ? `center / cover no-repeat url(${listing[side.toLowerCase()]})` : side === "Front" ? "#E0DED8" : "#EAE8E3", borderRadius: 8, border: `1px solid ${C.border}`, display: "flex", alignItems: "center", justifyContent: "center", color: C.textTert, fontSize: 12 }}>
+                {!listing[side.toLowerCase()] && "Seller photo"}
               </div>
               <p style={{ fontSize: 11, fontWeight: 700, color: C.textSec, letterSpacing: 0.8, margin: "8px 0 0" }}>{side.toUpperCase()}</p>
             </div>
@@ -1570,7 +1674,7 @@ const PhotoSlot = ({ side, photo, onPick }) => {
   return (
     <div onClick={() => ref.current && ref.current.click()} style={{ background: C.surface, borderRadius: 14, border: `1px solid ${C.border}`, padding: 12, textAlign: "center", cursor: "pointer" }}>
       <input ref={ref} type="file" accept="image/*" style={{ display: "none" }}
-        onChange={e => { const f = e.target.files && e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = ev => onPick(ev.target.result); r.readAsDataURL(f); }} />
+        onChange={e => { const f = e.target.files && e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = ev => shrinkImage(ev.target.result).then(onPick); r.readAsDataURL(f); }} />
       <div style={{ aspectRatio: "55 / 85", borderRadius: 8, border: photo ? `1px solid ${C.border}` : `1.5px dashed ${C.border}`, background: photo ? `center / cover no-repeat url(${photo})` : C.surfaceAlt, display: "flex", alignItems: "center", justifyContent: "center", color: C.textTert, fontSize: 12 }}>
         {!photo && "+ Upload"}
       </div>
@@ -1600,7 +1704,7 @@ const NewListingPage = ({ item, goBack, onPublish }) => {
   const back_ = () => (step === 0 ? goBack() : setStep(step - 1));
   const next = () => {
     if (!canNext) return;
-    if (isLast) onPublish({ card, cond, price: Number(price), note, ships });
+    if (isLast) onPublish({ card, cond, price: Number(price), note, ships, front, back });
     else setStep(step + 1);
   };
 
@@ -1845,7 +1949,10 @@ const ACTIVITY_DATA = {
 };
 
 const ActivityPage = ({ type, goBack }) => {
-  const data = ACTIVITY_DATA[type];
+  const dx = useDemo();
+  const [items] = useState(() => dx.activity(type));
+  useEffect(() => { dx.markSeen(type); }, []);
+  const data = ACTIVITY_DATA[type] ? { title: ACTIVITY_DATA[type].title, items } : null;
   if (!data) return null;
   return (
     <div style={{ background: C.bg, minHeight: "100vh", paddingBottom: 90 }}>
@@ -1861,6 +1968,7 @@ const ActivityPage = ({ type, goBack }) => {
               </div>
             </div>
           ))}
+          {data.items.length === 0 && <p style={{ fontSize: 13, color: C.textSec, padding: 16, margin: 0 }}>No notifications yet.</p>}
         </div>
       </div>
     </div>
@@ -1920,6 +2028,7 @@ const SetIntentPage = ({ item, goBack }) => {
   const [selected, setSelected] = useState(null);
   const [offerPrice, setOfferPrice] = useState("");
   const [saved, setSaved] = useState(false);
+  const dx = useDemo();
 
   const levels = [
     {
@@ -2018,7 +2127,7 @@ const SetIntentPage = ({ item, goBack }) => {
       </div>
 
       <div style={{ position: "fixed", bottom: NAV_H, left: "50%", transform: "translateX(-50%)", width: FRAME_W, background: C.surface, borderTop: `1px solid ${C.border}`, padding: "12px 16px 12px", zIndex: 50 }}>
-        <button onClick={() => selected && setSaved(true)}
+        <button onClick={() => { if (!selected) return; dx.saveIntent(item, selected, offerPrice); setSaved(true); }}
           style={{ width: "100%", padding: "14px", background: selected ? C.text : C.border, border: "none", borderRadius: 12, fontSize: 15, fontWeight: 700, color: selected ? "#fff" : C.textTert, cursor: selected ? "pointer" : "default", fontFamily: "inherit", transition: "background 0.15s" }}>
           Confirm intent
         </button>
@@ -2026,20 +2135,24 @@ const SetIntentPage = ({ item, goBack }) => {
     </div>
   );
 };
-const ProfilePage = ({ setPage, listings: MY_LISTINGS_DATA }) => (
+const ProfilePage = ({ setPage, listings: MY_LISTINGS_DATA }) => {
+  const dx = useDemo();
+  const isYJ = CUR === "yujin";
+  const soldN = MY_LISTINGS_DATA.filter(l => l.status === "sold").length;
+  return (
   <div style={{ background: C.bg, minHeight: "100vh", paddingBottom: 90 }}>
     <div style={{ padding: "56px 16px 24px" }}>
       <h2 style={{ fontSize: 24, fontWeight: 700, margin: "0 0 20px", letterSpacing: -0.4 }}>Profile</h2>
       <div style={{ background: C.surface, borderRadius: 16, padding: "20px 16px", marginBottom: 16 }}>
         <div style={{ display: "flex", gap: 14, alignItems: "center", marginBottom: 20 }}>
-          <div style={{ width: 56, height: 56, borderRadius: "50%", background: C.purpleLight, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16, fontWeight: 700, color: C.purple }}>YJ</div>
+          <div style={{ width: 56, height: 56, borderRadius: "50%", background: C.purpleLight, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16, fontWeight: 700, color: C.purple }}>{USERS[CUR].initials}</div>
           <div>
-            <p style={{ fontSize: 17, fontWeight: 700, margin: 0 }}>yujin_collects</p>
-            <p style={{ fontSize: 12, color: C.textSec, margin: "4px 0 0" }}>⭐ 4.9 · 24 trades · Verified ✓</p>
+            <p style={{ fontSize: 17, fontWeight: 700, margin: 0 }}>{CUR}</p>
+            <p style={{ fontSize: 12, color: C.textSec, margin: "4px 0 0" }}>{isYJ ? "⭐ 4.9 · 24 trades · Verified ✓" : `New member · ${soldN} trade${soldN !== 1 ? "s" : ""}`}</p>
           </div>
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 10 }}>
-          {[{ l: "Items", v: 24 }, { l: "Sold", v: 12 }, { l: "Folders", v: 4 }].map(s => (
+          {[{ l: "Items", v: isYJ ? 24 : 0 }, { l: "Sold", v: isYJ ? 12 + soldN - 1 : soldN }, { l: "Folders", v: isYJ ? 4 : 0 }].map(s => (
             <div key={s.l} style={{ background: C.surfaceAlt, borderRadius: 10, padding: "12px", textAlign: "center" }}>
               <p style={{ fontSize: 22, fontWeight: 700, margin: 0 }}>{s.v}</p>
               <p style={{ fontSize: 11, color: C.textSec, margin: "3px 0 0" }}>{s.l}</p>
@@ -2048,7 +2161,7 @@ const ProfilePage = ({ setPage, listings: MY_LISTINGS_DATA }) => (
         </div>
       </div>
       {[
-        { icon: "🤍", label: "My Watchlist", sub: `${WATCHLIST_ITEMS.length} items · ${WATCHLIST_ITEMS.filter(i=>i.intent==="ready").length} ready to buy`, action: () => setPage("watchlist") },
+        { icon: "🤍", label: "My Watchlist", sub: `${dx.watchItems.length} items · ${dx.watchItems.filter(i=>i.intent==="ready").length} ready to buy`, action: () => setPage("watchlist") },
         { icon: "📦", label: "My Listings", sub: `${MY_LISTINGS_DATA.filter(l => l.status === "active").length} active`, action: () => setPage("my-listings") },
         { icon: "📋", label: "Purchase History", sub: null, action: () => setPage("purchase-history") },
         { icon: "⚙", label: "Settings", sub: null, action: null },
@@ -2065,7 +2178,8 @@ const ProfilePage = ({ setPage, listings: MY_LISTINGS_DATA }) => (
       ))}
     </div>
   </div>
-);
+  );
+};
 
 // ─── Page: SEE ALL COLLECTION ─────────────────────────────────────────────
 const ALL_ITEMS = COLLECTION_FOLDERS.flatMap(f => f.items);
@@ -2312,7 +2426,7 @@ const MyListingsPage = ({ goBack, listings: MY_LISTINGS_DATA, setListings, onVie
             <div key={listing.id} style={{ background: C.surface, borderRadius: 14, border: `1px solid ${C.border}`, overflow: "hidden" }}>
               <div style={{ display: "flex", gap: 12, padding: "14px 14px 10px" }}>
                 <div style={{ width: 52, height: 52, background: C.surfaceAlt, borderRadius: 10, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-                  <div style={{ width: 30, height: 42, background: "#E0DED8", borderRadius: 5, border: `1px solid ${C.border}` }} />
+                  <div style={{ width: 30, height: 42, background: listing.front ? `center / cover no-repeat url(${listing.front})` : "#E0DED8", borderRadius: 5, border: `1px solid ${C.border}` }} />
                 </div>
                 <div style={{ flex: 1 }}>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 3 }}>
@@ -2325,6 +2439,7 @@ const MyListingsPage = ({ goBack, listings: MY_LISTINGS_DATA, setListings, onVie
                     <span style={{ fontSize: 11, color: C.orange }}>● {listing.interested} interested</span>
                     <span style={{ fontSize: 11, color: C.green }}>● {listing.ready} ready</span>
                   </div>
+                  {listing.buyer && <p style={{ fontSize: 12, fontWeight: 600, color: listing.status === "pending" ? C.orange : C.textSec, margin: "6px 0 0" }}>{listing.status === "pending" ? `${listing.buyer} bought this. Confirm the sale.` : `Sold to ${listing.buyer}`}</p>}
                 </div>
               </div>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "10px 14px", borderTop: `1px solid ${C.borderLight}` }}>
@@ -2372,18 +2487,80 @@ export default function App() {
   const [selectedFolder, setSelectedFolder] = useState(null);
   const [selectedListing, setSelectedListing] = useState(null);
   const [order, setOrder] = useState(null);
-  const [myListings, setMyListings] = useState(MY_LISTINGS_DATA);
+  const [demo, setDemo] = useState(loadDemo);
+  useEffect(() => { try { window.localStorage.setItem(DEMO_KEY, JSON.stringify(demo)); } catch (e) { /* storage full or blocked */ } }, [demo]);
+  const user = demo.user;
+  CUR = user;
+  const other = otherOf(user);
   const [newListing, setNewListing] = useState(null);
   const [selectedBuyer, setSelectedBuyer] = useState(null);
   const [viewListingId, setViewListingId] = useState(null);
   const [saleListingId, setSaleListingId] = useState(null);
-  const [purchases, setPurchases] = useState(PURCHASES_DATA);
   const [activityType, setActivityType] = useState(null);
   const [chatUser, setChatUser] = useState(null);
   const [watchIntent, setWatchIntent] = useState(null);
 
+  // ── derived demo data for the current user ──
+  const liveActive = (itemId) => demo.listings.filter(l => l.itemId === itemId && l.status === "active" && l.createdAt && l.seller !== user);
+  const myListings = demo.listings.filter(l => l.seller === user).map(l => (l.createdAt ? { ...l, listedDays: Math.floor((Date.now() - l.createdAt) / 86400000) } : l));
+  const purchases = [...demo.orders.filter(o => o.buyer === user), ...(user === "yujin" ? PURCHASES_DATA : [])];
+  const watchItems = (() => {
+    const live = demo.intents[user] || {};
+    const base = user === "yujin" ? WATCHLIST_ITEMS.map(w => (live[w.id] ? { ...w, intent: live[w.id].level } : w)) : [];
+    const extra = Object.values(live).filter(x => !base.some(b => b.id === x.row.id)).map(x => ({ ...x.row, intent: x.level }));
+    return [...extra, ...base].map(w => ({ ...w, supply: w.supply + liveActive(w.id).length }));
+  })();
+  const homeWatch = user === "yujin" ? HOME_WATCH : watchItems.slice(0, 3).map(w => {
+    const it = watchItemToItem(w);
+    return { name: it.name, group: w.group, item: it, change: INTENT_CONFIG[w.intent].label, up: true, note: `${w.supply} listing${w.supply !== 1 ? "s" : ""} · avg. $${w.avgPrice.toLocaleString()}` };
+  });
+  const staticCount = { trades: 2, watchlist: 5, system: 0 };
+  const seen = (demo.seen && demo.seen[user]) || {};
+  const liveUnread = (type) => (demo.notes[user] || []).filter(n => n.type === type && n.unread).length;
+  const badge = (type) => (liveUnread(type) + (user === "yujin" && !seen[type] ? staticCount[type] : 0)) || null;
+  const inboxBadge = ["trades", "watchlist", "system"].reduce((n, t) => n + (badge(t) || 0), 0);
+  const dx = {
+    user, watchItems, homeWatch, badge,
+    activity: (type) => {
+      const live = (demo.notes[user] || []).filter(n => n.type === type).map(n => ({ text: n.text, time: relTime(n.ts), unread: n.unread }));
+      const st = user === "yujin" ? (ACTIVITY_DATA[type] ? ACTIVITY_DATA[type].items : []).map(n => ({ ...n, unread: n.unread && !seen[type] }))
+        : type === "system" ? ACTIVITY_DATA.system.items.slice(0, 1) : [];
+      return [...live, ...st];
+    },
+    markSeen: (type) => setDemo(d => ({ ...d,
+      notes: { ...d.notes, [d.user]: (d.notes[d.user] || []).map(n => (n.type === type ? { ...n, unread: false } : n)) },
+      seen: { ...(d.seen || {}), [d.user]: { ...((d.seen || {})[d.user] || {}), [type]: true } } })),
+    saveIntent: (item, level, offer) => setDemo(d => ({ ...d, intents: { ...d.intents, [d.user]: { ...(d.intents[d.user] || {}),
+      [item.id]: { level, offer: Number(offer) || null, row: rowFromItem(item, level) } } } })),
+    liveFor: (item) => (item ? liveActive(item.id).map(l => ({ id: l.id, seller: l.seller, initials: USERS[l.seller].initials, color: USERS[l.seller].bg, textColor: USERS[l.seller].fg,
+      trades: 0, rating: "New", condition: l.condition, price: l.price, note: l.note, front: l.front, back: l.back, live: true })) : []),
+  };
+  // item as others see it: static listings plus live ones
+  const withLive = (it) => (it ? { ...it, inMarket: (it.inMarket || 0) + liveActive(it.id).length } : it);
+  // add the other demo user as a ready buyer when their intent is Ready to Buy
+  const withLiveBuyer = (it) => {
+    if (!it || intentLevel(demo, other, it.id) !== "ready") return it;
+    const live = demo.intents[other] && demo.intents[other][it.id];
+    const offer = (live && live.offer) || it.avgPrice;
+    return { ...it, ready: (it.ready || 0) + 1, readyBuyers: [{ initials: USERS[other].initials, user: other, trades: 0, joined: 2026, location: "Taipei", offer, live: true }, ...(it.readyBuyers || [])] };
+  };
+
+  const setMyListings = (fn) => setDemo(d => {
+    const cur = d.listings.filter(l => l.seller === d.user);
+    const next = fn(cur);
+    let nd = { ...d, listings: d.listings.map(l => { const n = next.find(x => x.id === l.id); return n ? { ...l, price: n.price, note: n.note, status: n.status } : l; }) };
+    next.forEach(n => {
+      const o = cur.find(x => x.id === n.id);
+      if (o && o.status === "pending" && n.status === "sold" && o.buyer && USERS[o.buyer]) {
+        nd = { ...nd, orders: nd.orders.map(or => (or.listingId === o.id ? { ...or, status: "Confirmed" } : or)) };
+        nd = notify(nd, o.buyer, "trades", `${d.user} confirmed the sale of ${o.name}. It will ship soon.`);
+      }
+    });
+    return nd;
+  });
+
   const itemForListing = (l) => {
-    const found = ITEMS.find(i => i.name === l.name);
+    const found = ITEMS.find(i => (l.itemId && i.id === l.itemId) || i.name === l.name);
     if (found) return found;
     return { name: l.name, group: l.group, avgPrice: l.price, ready: l.ready, interested: l.interested, watching: l.watching,
       readyBuyers: FALLBACK_BUYERS.map((b, i) => ({ ...b, offer: l.price - i * 20 })) };
@@ -2391,25 +2568,53 @@ export default function App() {
   const chooseBuyer = (b, listingId) => { setSelectedBuyer(b); setSaleListingId(listingId); navigate("confirm-buyer"); };
   const confirmSale = () => {
     const b = selectedBuyer;
-    if (saleListingId) {
-      setMyListings(ls => ls.map(l => l.id === saleListingId ? { ...l, status: "sold", price: b.offer } : l));
-    } else {
-      const it = selectedItem;
-      setMyListings(ls => [{ id: `ML${Date.now()}`, name: it.name, group: it.group, price: b.offer, status: "sold", watching: it.watching, interested: it.interested, ready: it.ready, listedDays: 0 }, ...ls]);
-    }
+    const it = selectedItem;
+    const lid = saleListingId;
+    setDemo(d => {
+      let nd = d;
+      const L = lid ? d.listings.find(l => l.id === lid) : null;
+      const name = L ? L.name : it.name;
+      if (lid) nd = { ...nd, listings: nd.listings.map(l => (l.id === lid ? { ...l, status: "sold", price: b.offer, buyer: b.live ? b.user : l.buyer } : l)) };
+      else nd = { ...nd, listings: [{ id: `L-${Date.now()}`, itemId: it.id, name: it.name, group: it.group, seller: d.user, price: b.offer, status: "sold", buyer: b.live ? b.user : null, watching: it.watching || 0, interested: it.interested || 0, ready: it.ready || 0, createdAt: Date.now() }, ...nd.listings] };
+      if (b.live) {
+        nd = { ...nd, orders: [{ id: `O-${Date.now()}`, listingId: lid, name, seller: d.user, buyer: b.user, condition: (L && L.condition) || "A", date: todayStr(), ship: "To be arranged", total: b.offer, status: "Confirmed" }, ...nd.orders] };
+        nd = notify(nd, b.user, "trades", `${d.user} accepted your Ready to Buy offer: ${name} for $${b.offer.toLocaleString()}.`);
+      }
+      return nd;
+    });
     setHistory(h => [...h.filter(p => !["confirm-buyer", "sell-buyers", "view-buyers", "item"].includes(p)), "sale-done"]);
     setPage("sale-done");
   };
   const placeOrder = (o) => {
     setOrder(o);
-    setPurchases(ps => [{ id: `P${Date.now()}`, name: selectedItem.name, seller: selectedListing.seller, condition: selectedListing.condition, date: "Today", ship: o.ship, total: o.total, status: "Paid" }, ...ps]);
+    const l = selectedListing;
+    const it = selectedItem;
+    setDemo(d => {
+      let nd = { ...d, orders: [{ id: `O-${Date.now()}`, listingId: l.live ? l.id : null, name: it.name, seller: l.seller, buyer: d.user, condition: l.condition, date: todayStr(), ship: o.ship, total: o.total, status: "Paid" }, ...d.orders] };
+      if (l.live) {
+        nd = { ...nd, listings: nd.listings.map(x => (x.id === l.id ? { ...x, status: "pending", buyer: d.user } : x)) };
+        nd = notify(nd, l.seller, "trades", `${d.user} bought your ${it.name} for $${l.price.toLocaleString()}. Confirm the sale in My Listings.`);
+      }
+      return nd;
+    });
   };
   const publishListing = (l) => {
     setNewListing(l);
-    setMyListings(prev => [{ id: `ML${Date.now()}`, name: l.card.name, group: l.card.group, price: l.price, status: "active", watching: l.card.watching, interested: l.card.interested, ready: l.card.ready, listedDays: 0 }, ...prev]);
+    setDemo(d => {
+      const c = l.card;
+      const ts = Date.now();
+      let nd = { ...d, listings: [{ id: `L-${ts}`, itemId: c.id, name: c.name, group: c.group, seller: d.user, price: l.price, condition: l.cond, note: l.note, ships: l.ships, front: l.front, back: l.back, status: "active", watching: c.watching || 0, interested: c.interested || 0, ready: c.ready || 0, createdAt: ts }, ...d.listings] };
+      const o = otherOf(d.user);
+      const lv = intentLevel(d, o, c.id);
+      if (lv === "considering" || lv === "ready") nd = notify(nd, o, "watchlist", `New listing: ${c.name} at $${l.price.toLocaleString()} from ${d.user}.`);
+      return nd;
+    });
     setHistory(h => [...h.filter(p => p !== "new-listing" && p !== "new-listing-blank" && p !== "sell-buyers" && p !== "item"), "listed"]);
     setPage("listed");
   };
+  const resetNav = () => { setHistory(["home"]); setPage("home"); setSelectedItem(null); setSelectedListing(null); setSelectedBuyer(null); };
+  const switchUser = (u) => { setDemo(d => ({ ...d, user: u })); resetNav(); };
+  const resetDemo = () => { setDemo(freshDemo()); resetNav(); };
 
   // Collection bg state lifted here so it persists across folder navigation
   const [collBgPreset, setCollBgPreset] = useState("pink");
@@ -2440,18 +2645,18 @@ export default function App() {
     switch (page) {
       case "home": return <HomePage setPage={navigate} setSelectedItem={setSelectedItemAndNav} desktop={isDesktop} />;
       case "search": return <SearchPage setPage={navigate} setSelectedItem={setSelectedItemAndNav} />;
-      case "item": return <ItemPage item={selectedItem} goBack={goBack} navigate={navigate} desktop={isDesktop} />;
-      case "item-watch": return <ItemPage item={selectedItem} goBack={goBack} navigate={navigate} watchIntent={watchIntent} desktop={isDesktop} />;
+      case "item": return <ItemPage item={withLive(selectedItem)} goBack={goBack} navigate={navigate} desktop={isDesktop} />;
+      case "item-watch": return <ItemPage item={withLive(selectedItem)} goBack={goBack} navigate={navigate} watchIntent={watchIntent} desktop={isDesktop} />;
       case "collection": return <CollectionPage setPage={navigate} setSelectedFolder={setSelectedFolder} {...collBgProps} />;
       case "folder": return <FolderPage folder={selectedFolder} goBack={goBack} collBgPreset={collBgPreset} collBgPhoto={collBgPhoto} collPhotoZoom={collPhotoZoom} collPhotoY={collPhotoY} collPhotoOpacity={collPhotoOpacity} />;
       case "see-all": return <SeeAllPage goBack={goBack} setSelectedItem={setSelectedItem} navigate={navigate} collBgPreset={collBgPreset} collBgPhoto={collBgPhoto} collPhotoZoom={collPhotoZoom} collPhotoY={collPhotoY} collPhotoOpacity={collPhotoOpacity} />;
-      case "sell-buyers": return <SellBuyersPage item={selectedItem} goBack={goBack} navigate={navigate} onChoose={b => chooseBuyer(b, null)} />;
+      case "sell-buyers": return <SellBuyersPage item={withLiveBuyer(selectedItem)} goBack={goBack} navigate={navigate} onChoose={b => chooseBuyer(b, null)} />;
       case "buy-listings": return <BuyListingsPage item={selectedItem} goBack={goBack} navigate={navigate} setSelectedListing={setSelectedListing} />;
-      case "view-buyers": return <SellBuyersPage item={selectedItem} goBack={goBack} navigate={navigate} fromListing onChoose={b => chooseBuyer(b, viewListingId)} />;
+      case "view-buyers": return <SellBuyersPage item={withLiveBuyer(selectedItem)} goBack={goBack} navigate={navigate} fromListing onChoose={b => chooseBuyer(b, viewListingId)} />;
       case "confirm-buyer": return <ConfirmBuyerPage item={selectedItem} buyer={selectedBuyer} goBack={goBack} onConfirm={confirmSale} />;
       case "sale-done": return <SaleDonePage item={selectedItem} buyer={selectedBuyer} goMyListings={() => { setHistory(["profile", "my-listings"]); setPage("my-listings"); }} />;
       case "purchase-history": return <PurchaseHistoryPage purchases={purchases} goBack={goBack} />;
-      case "activity": return <ActivityPage type={activityType} goBack={goBack} />;
+      case "activity": return <ActivityPage key={activityType} type={activityType} goBack={goBack} />;
       case "chat": return <ChatPage key={chatUser} user={chatUser} goBack={goBack} />;
       case "new-listing-blank": return <NewListingPage item={null} goBack={goBack} onPublish={publishListing} />;
       case "new-listing": return <NewListingPage item={selectedItem} goBack={goBack} onPublish={publishListing} />;
@@ -2514,23 +2719,31 @@ export default function App() {
     );
   };
 
+  const switcher = <DemoSwitcher user={user} onSwitch={switchUser} onReset={resetDemo} />;
+
   if (isDesktop) return (
+    <DemoCtx.Provider value={dx}>
     <div style={{ fontFamily: "-apple-system, 'Helvetica Neue', sans-serif", background: C.bg, height: "100vh", display: "flex", flexDirection: "column" }}>
-      <TopNav active={activeTab} setPage={navigate} />
+      <TopNav active={activeTab} setPage={navigate} inboxBadge={inboxBadge} />
       <div style={{ flex: 1, minHeight: 0, position: "relative" }}>
         {renderDesktop()}
       </div>
+      {switcher}
     </div>
+    </DemoCtx.Provider>
   );
 
   return (
+    <DemoCtx.Provider value={dx}>
     <div style={{ fontFamily: "-apple-system, 'Helvetica Neue', sans-serif", background: "#D8D5CE", minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center" }}>
       <div style={{ width: "min(390px, 100vw)", height: "100vh", background: C.bg, position: "relative", overflow: "hidden", boxShadow: "0 8px 60px rgba(0,0,0,0.22)" }}>
         <div style={{ height: "100vh", overflowY: "auto", overflowX: "hidden" }}>
           {renderPage()}
         </div>
-        <TabBar active={activeTab} setPage={navigate} />
+        <TabBar active={activeTab} setPage={navigate} inboxBadge={inboxBadge} />
       </div>
+      {switcher}
     </div>
+    </DemoCtx.Provider>
   );
 }
