@@ -268,7 +268,7 @@ const SearchPage = ({ setPage, setSelectedItem }) => {
                   <div key={item.id} onClick={() => { setSelectedItem(item); setPage("item"); }}
                     style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 0", borderBottom: i < results.length - 1 ? `1px solid ${C.borderLight}` : "none", cursor: "pointer" }}>
                     <div style={{ width: 44, height: 44, background: C.surfaceAlt, borderRadius: 8, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
-                      <div style={{ width: 26, height: 36, background: "#E0DED8", borderRadius: 4, border: `1px solid ${C.border}` }} />
+                      <div style={{ width: 26, height: 36, background: imgBg(item), borderRadius: 4, border: `1px solid ${C.border}` }} />
                     </div>
                     <div style={{ flex: 1 }}>
                       <p style={{ fontSize: 13, fontWeight: 600, margin: 0, color: C.text }}>{item.name}</p>
@@ -546,7 +546,7 @@ const ItemPage = ({ item, goBack, navigate, watchIntent, desktop }) => {
         <button onClick={goBack} style={{ background: C.surface, border: `1px solid ${C.border}`, borderRadius: 20, padding: "8px 16px", cursor: "pointer", fontSize: 13, fontWeight: 600, color: C.text, fontFamily: "inherit", marginBottom: 24 }}>‹ Back</button>
         <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 5fr) minmax(0, 6fr)", gap: 48, alignItems: "start" }}>
           <div style={{ background: C.surfaceAlt, borderRadius: 24, border: `1px solid ${C.border}`, padding: "48px 24px 32px", display: "flex", flexDirection: "column", alignItems: "center", gap: 28 }}>
-            <div style={{ width: 240, height: 336, background: "#E0DED8", borderRadius: 14, border: `1px solid ${C.border}`, boxShadow: "0 18px 40px rgba(26,25,23,0.12)" }} />
+            <div style={{ width: 240, height: 336, background: imgBg(item), borderRadius: 14, border: `1px solid ${C.border}`, boxShadow: "0 18px 40px rgba(26,25,23,0.12)" }} />
             <div style={{ background: C.surface, border: `1px solid ${C.border}`, borderRadius: 99, padding: "10px 22px", display: "flex", gap: 16, whiteSpace: "nowrap" }}>
               <span style={{ fontSize: 13, fontWeight: 600, color: C.green }}>● {item.ready} ready</span>
               <span style={{ color: C.border }}>|</span>
@@ -577,7 +577,7 @@ const ItemPage = ({ item, goBack, navigate, watchIntent, desktop }) => {
 
       {/* Image area */}
       <div style={{ background: C.surfaceAlt, display: "flex", alignItems: "center", justifyContent: "center", padding: "24px 0 16px", position: "relative" }}>
-        <div style={{ width: 140, height: 196, background: "#E0DED8", borderRadius: 10, border: `1px solid ${C.border}` }} />
+        <div style={{ width: 140, height: 196, background: imgBg(item), borderRadius: 10, border: `1px solid ${C.border}` }} />
         {/* Demand pills below image */}
         <div style={{ position: "absolute", bottom: -18, left: "50%", transform: "translateX(-50%)", background: C.surface, border: `1px solid ${C.border}`, borderRadius: 99, padding: "8px 18px", display: "flex", gap: 14, whiteSpace: "nowrap", boxShadow: "0 2px 10px rgba(0,0,0,0.08)" }}>
           <span style={{ fontSize: 12, fontWeight: 600, color: C.green }}>● {item.ready} ready</span>
@@ -608,6 +608,7 @@ const ItemPage = ({ item, goBack, navigate, watchIntent, desktop }) => {
 // ─── Page: COLLECTION (folders view) ──────────────────────────────────────
 const CollectionPage = ({ setPage, setSelectedFolder, collBgPreset, setCollBgPreset, collBgPhoto, setCollBgPhoto, collPhotoZoom, setCollPhotoZoom, collPhotoY, setCollPhotoY, collPhotoOpacity, setCollPhotoOpacity }) => {
   const [showCustomise, setShowCustomise] = useState(false);
+  const folders = useDemo().folders;
   const [bgMode, setBgMode] = useState("presets");
   const fileRef = useRef();
 
@@ -652,10 +653,10 @@ const CollectionPage = ({ setPage, setSelectedFolder, collBgPreset, setCollBgPre
       <div style={{ position: "relative", zIndex: 1, padding: `${DESK ? "36px" : "52px"} ${PADX()} 0` }}>
         {/* Header row */}
         <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 16 }}>
-          <div style={{ width: 44, height: 44, borderRadius: "50%", background: isDark ? "rgba(255,255,255,0.18)" : "rgba(0,0,0,0.09)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14, fontWeight: 700, color: textOnBg }}>{USERS[CUR].initials}</div>
+          <div style={{ width: 44, height: 44, borderRadius: "50%", background: isDark ? "rgba(255,255,255,0.18)" : "rgba(0,0,0,0.09)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14, fontWeight: 700, color: textOnBg }}>{ini(CUR)}</div>
           <div>
-            <p style={{ fontSize: 16, fontWeight: 700, margin: 0, color: textOnBg }}>{CUR}</p>
-            <p style={{ fontSize: 12, color: textSecOnBg, margin: "2px 0 0" }}>4 folders · 24 items</p>
+            <p style={{ fontSize: 16, fontWeight: 700, margin: 0, color: textOnBg }}>{nm(CUR)}</p>
+            <p style={{ fontSize: 12, color: textSecOnBg, margin: "2px 0 0" }}>{folders.length} folders · 24 items</p>
           </div>
           <button onClick={() => setShowCustomise(!showCustomise)}
             style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 5, padding: "7px 14px", borderRadius: 20, background: isDark ? "rgba(255,255,255,0.18)" : "rgba(255,255,255,0.85)", border: `1px solid ${cardBorder}`, cursor: "pointer", fontSize: 12, fontWeight: 600, color: textOnBg, fontFamily: "inherit", backdropFilter: "blur(8px)" }}>
@@ -736,14 +737,14 @@ const CollectionPage = ({ setPage, setSelectedFolder, collBgPreset, setCollBgPre
         {/* Folders */}
         <p style={{ fontSize: 12, fontWeight: 700, color: textSecOnBg, letterSpacing: 0.8, margin: "0 0 12px" }}>FOLDERS</p>
         <div style={{ display: "grid", gridTemplateColumns: DESK ? "repeat(auto-fill, minmax(220px, 1fr))" : "1fr 1fr", gap: DESK ? 16 : 12 }}>
-          {COLLECTION_FOLDERS.map(folder => (
+          {folders.map(folder => (
             <div key={folder.id} onClick={() => { setSelectedFolder(folder); setPage("folder"); }}
               style={{ background: cardBg, border: `1px solid ${cardBorder}`, backdropFilter: "blur(10px)", borderRadius: 14, overflow: "hidden", cursor: "pointer" }}>
               <div style={{ padding: 10, display: "grid", gridTemplateColumns: "1fr auto", gap: 6, height: 80 }}>
-                <div style={{ background: "rgba(0,0,0,0.07)", borderRadius: 8 }} />
+                <div style={{ background: imgBg(folder.items[0], "rgba(0,0,0,0.07)"), borderRadius: 8 }} />
                 <div style={{ display: "flex", flexDirection: "column", gap: 6, width: 36 }}>
-                  <div style={{ flex: 1, background: "rgba(0,0,0,0.07)", borderRadius: 6 }} />
-                  <div style={{ flex: 1, background: "rgba(0,0,0,0.07)", borderRadius: 6 }} />
+                  <div style={{ flex: 1, background: imgBg(folder.items[1], "rgba(0,0,0,0.07)"), borderRadius: 6 }} />
+                  <div style={{ flex: 1, background: imgBg(folder.items[2], "rgba(0,0,0,0.07)"), borderRadius: 6 }} />
                 </div>
               </div>
               <div style={{ padding: "4px 12px 14px" }}>
@@ -752,7 +753,7 @@ const CollectionPage = ({ setPage, setSelectedFolder, collBgPreset, setCollBgPre
               </div>
             </div>
           ))}
-          <div style={{ background: "rgba(255,255,255,0.45)", border: `1.5px dashed ${cardBorder}`, backdropFilter: "blur(8px)", borderRadius: 14, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", minHeight: 130, cursor: "pointer" }}>
+          <div onClick={() => setPage("new-folder")} style={{ background: "rgba(255,255,255,0.45)", border: `1.5px dashed ${cardBorder}`, backdropFilter: "blur(8px)", borderRadius: 14, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", minHeight: 130, cursor: "pointer" }}>
             <div style={{ width: 32, height: 32, borderRadius: "50%", border: `1.5px solid ${C.border}`, display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 6 }}>
               <span style={{ fontSize: 18, color: C.textTert, lineHeight: 1 }}>+</span>
             </div>
@@ -792,9 +793,9 @@ const FolderPage = ({ folder, goBack, collBgPreset, collBgPhoto, collPhotoZoom, 
           </div>
           {/* User row */}
           <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 14 }}>
-            <div style={{ width: 36, height: 36, borderRadius: "50%", background: isDark ? "rgba(255,255,255,0.18)" : "rgba(0,0,0,0.08)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, fontWeight: 700, color: textOnBg }}>{USERS[CUR].initials}</div>
+            <div style={{ width: 36, height: 36, borderRadius: "50%", background: isDark ? "rgba(255,255,255,0.18)" : "rgba(0,0,0,0.08)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, fontWeight: 700, color: textOnBg }}>{ini(CUR)}</div>
             <div>
-              <p style={{ fontSize: 14, fontWeight: 700, margin: 0, color: textOnBg }}>{CUR}</p>
+              <p style={{ fontSize: 14, fontWeight: 700, margin: 0, color: textOnBg }}>{nm(CUR)}</p>
               <p style={{ fontSize: 11, color: textSecOnBg, margin: "2px 0 0" }}>{folder.items.length} items · {folder.name}</p>
             </div>
           </div>
@@ -824,7 +825,7 @@ const FolderPage = ({ folder, goBack, collBgPreset, collBgPhoto, collPhotoZoom, 
                 <StatusDot status={item.status} size={10} />
               </div>
               <div style={{ background: "rgba(0,0,0,0.05)", aspectRatio: "3/4", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                <div style={{ width: "60%", height: "75%", background: "#E0DED8", borderRadius: 6, border: `1px solid ${C.border}` }} />
+                <div style={{ width: "60%", height: "75%", background: imgBg(item), borderRadius: 6, border: `1px solid ${C.border}` }} />
               </div>
               <div style={{ padding: "8px 8px 10px" }}>
                 <p style={{ fontSize: 10, color: textSecOnBg, margin: "0 0 2px" }}>{item.group} · {item.member}</p>
@@ -980,6 +981,28 @@ const relTime = (ts) => {
   if (h < 24) return `${h}h ago`;
   return `${Math.floor(h / 24)}d ago`;
 };
+let NAMES = {}; // display names chosen in Settings (set by App)
+const nm = (u) => (u && NAMES[u]) || u;
+const ini = (u) => (USERS[u] && NAMES[u] && NAMES[u] !== u ? (NAMES[u].replace(/[^a-z0-9]/gi, "").slice(0, 2) || "?").toUpperCase() : USERS[u] ? USERS[u].initials : "?");
+// card images come from photos sellers uploaded (newest first)
+let CARD_IMG = {};
+const norm = (t) => (t || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+const ckey = (x) => norm((x.name || "").includes("·") ? x.name : (x.member || "") + (x.name || ""));
+const imgBg = (x, fallback = "#E0DED8") => { const u = x && CARD_IMG[ckey(x)]; return u ? `center / cover no-repeat url(${u})` : fallback; };
+// price change vs. 7 days ago (bid history is one point per day)
+const priceChange = (it) => {
+  const h = it.bidHistory || [];
+  const prev = h.length ? (h.length >= 8 ? h[h.length - 8] : h[0]) : it.avgPrice;
+  const diff = it.avgPrice - prev;
+  return { prev, diff, pct: prev ? Math.round((diff / prev) * 100) : 0 };
+};
+const HERO_PRESETS = {
+  blush: { label: "Blush", bg: "linear-gradient(120deg, #EEE7F5 0%, #F8E9DF 52%, #E5EFE7 100%)" },
+  lilac: { label: "Lilac", bg: "linear-gradient(120deg, #E6DDF3 0%, #F1EAF8 100%)" },
+  peach: { label: "Peach", bg: "linear-gradient(120deg, #FBE3D6 0%, #FDF0E8 100%)" },
+  mint: { label: "Mint", bg: "linear-gradient(120deg, #DCEFE3 0%, #EEF7F1 100%)" },
+  night: { label: "Night", bg: "linear-gradient(120deg, #2A2826 0%, #3A3340 100%)", dark: true },
+};
 const DemoCtx = createContext(null);
 const useDemo = () => useContext(DemoCtx);
 
@@ -1009,8 +1032,8 @@ const DemoSwitcher = ({ user, onSwitch, onReset }) => {
     <div style={{ position: "fixed", zIndex: 300, ...pos, display: "flex", flexDirection: DESK ? "column-reverse" : "column", alignItems: "flex-end", gap: 8 }}>
       <button onClick={() => { setOpen(o => !o); setConfirmReset(false); }}
         style={{ display: "flex", alignItems: "center", gap: 8, padding: DESK ? "8px 14px 8px 8px" : "5px 10px 5px 5px", borderRadius: 99, border: `1px solid ${C.border}`, background: C.surface, boxShadow: "0 6px 20px rgba(26,25,23,0.14)", cursor: "pointer", fontFamily: "inherit" }}>
-        <span style={{ width: DESK ? 28 : 22, height: DESK ? 28 : 22, borderRadius: "50%", background: u.bg, color: u.fg, fontSize: DESK ? 11 : 9, fontWeight: 800, display: "flex", alignItems: "center", justifyContent: "center" }}>{u.initials}</span>
-        <span style={{ fontSize: DESK ? 13 : 11, color: C.text }}><span style={{ color: C.textSec }}>Demo · </span><b>{u.name}</b> ⇄</span>
+        <span style={{ width: DESK ? 28 : 22, height: DESK ? 28 : 22, borderRadius: "50%", background: u.bg, color: u.fg, fontSize: DESK ? 11 : 9, fontWeight: 800, display: "flex", alignItems: "center", justifyContent: "center" }}>{ini(user)}</span>
+        <span style={{ fontSize: DESK ? 13 : 11, color: C.text }}><span style={{ color: C.textSec }}>Demo · </span><b>{nm(user)}</b> ⇄</span>
       </button>
       {open && (
         <div style={{ width: 240, background: C.surface, border: `1px solid ${C.border}`, borderRadius: 14, boxShadow: "0 12px 32px rgba(26,25,23,0.16)", overflow: "hidden" }}>
@@ -1018,8 +1041,8 @@ const DemoSwitcher = ({ user, onSwitch, onReset }) => {
           {Object.values(USERS).map(x => (
             <button key={x.name} onClick={() => { setOpen(false); if (x.name !== user) onSwitch(x.name); }}
               style={{ width: "100%", display: "flex", alignItems: "center", gap: 10, padding: "10px 14px", background: x.name === user ? C.surfaceAlt : "none", border: "none", cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
-              <span style={{ width: 28, height: 28, borderRadius: "50%", background: x.bg, color: x.fg, fontSize: 11, fontWeight: 800, display: "flex", alignItems: "center", justifyContent: "center" }}>{x.initials}</span>
-              <span style={{ flex: 1, fontSize: 14, fontWeight: 600, color: C.text }}>{x.name}</span>
+              <span style={{ width: 28, height: 28, borderRadius: "50%", background: x.bg, color: x.fg, fontSize: 11, fontWeight: 800, display: "flex", alignItems: "center", justifyContent: "center" }}>{ini(x.name)}</span>
+              <span style={{ flex: 1, fontSize: 14, fontWeight: 600, color: C.text }}>{nm(x.name)}</span>
               {x.name === user && <span style={{ fontSize: 13, color: C.green }}>✓</span>}
             </button>
           ))}
@@ -1086,7 +1109,7 @@ const TopNav = ({ active, setPage, inboxBadge = 7 }) => {
         </button>
         <button onClick={() => setPage("profile")} aria-label="Profile"
           style={{ width: 40, height: 40, borderRadius: "50%", border: `2px solid ${active === "profile" ? C.text : "transparent"}`, background: "#E8E1F0", color: C.text, fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>
-          {USERS[CUR].initials}
+          {ini(CUR)}
         </button>
       </div>
     </div>
@@ -1101,15 +1124,19 @@ const HERO_CARDS = [
 ];
 
 const HomeHero = ({ desktop, username, activeCount }) => {
+  const hb = useDemo().homeBg;
+  const preset = HERO_PRESETS[hb.preset] || HERO_PRESETS.blush;
+  const dark = !hb.photo && preset.dark;
+  const heroBg = hb.photo ? `linear-gradient(90deg, rgba(255,255,255,0.88) 0%, rgba(255,255,255,0.55) 45%, rgba(255,255,255,0) 75%), center / cover no-repeat url(${hb.photo})` : preset.bg;
   const cw = desktop ? 92 : 50, ch = Math.round(cw * 1.4), step = desktop ? 70 : 36;
   return (
-    <div style={{ position: "relative", overflow: "hidden", borderRadius: desktop ? 28 : 20, background: "linear-gradient(120deg, #EEE7F5 0%, #F8E9DF 52%, #E5EFE7 100%)", padding: desktop ? "48px 48px" : "22px 20px", minHeight: desktop ? 220 : 128, display: "flex", alignItems: "center" }}>
+    <div style={{ position: "relative", overflow: "hidden", borderRadius: desktop ? 28 : 20, background: heroBg, padding: desktop ? "48px 48px" : "22px 20px", minHeight: desktop ? 220 : 128, display: "flex", alignItems: "center" }}>
       {/* soft dots pattern */}
-      <div style={{ position: "absolute", inset: 0, backgroundImage: "radial-gradient(rgba(26,25,23,0.06) 1.2px, transparent 1.2px)", backgroundSize: desktop ? "18px 18px" : "14px 14px", pointerEvents: "none" }} />
+      <div style={{ position: "absolute", inset: 0, backgroundImage: hb.photo ? "none" : `radial-gradient(${dark ? "rgba(255,255,255,0.08)" : "rgba(26,25,23,0.06)"} 1.2px, transparent 1.2px)`, backgroundSize: desktop ? "18px 18px" : "14px 14px", pointerEvents: "none" }} />
       <div style={{ position: "relative", zIndex: 1, maxWidth: desktop ? "55%" : "62%" }}>
-        <p style={{ fontSize: desktop ? 13 : 11, color: C.textSec, margin: "0 0 4px", letterSpacing: 0.8, fontWeight: 600 }}>GOOD MORNING</p>
-        <h1 style={{ fontSize: desktop ? 40 : 24, fontWeight: 800, margin: "0 0 8px", letterSpacing: desktop ? -1 : -0.5, color: C.text, lineHeight: 1.1, wordBreak: "break-word" }}>{username}</h1>
-        <p style={{ fontSize: desktop ? 15 : 12, color: C.textSec, margin: 0, lineHeight: 1.5 }}>{activeCount ? `${activeCount} card${activeCount !== 1 ? "s" : ""} on your watchlist ${activeCount !== 1 ? "have" : "has"} new activity.` : "Find a card you love and set your intent to start."}</p>
+        <p style={{ fontSize: desktop ? 13 : 11, color: dark ? "rgba(255,255,255,0.7)" : C.textSec, margin: "0 0 4px", letterSpacing: 0.8, fontWeight: 600 }}>GOOD MORNING</p>
+        <h1 style={{ fontSize: desktop ? 40 : 24, fontWeight: 800, margin: "0 0 8px", letterSpacing: desktop ? -1 : -0.5, color: dark ? "#fff" : C.text, lineHeight: 1.1, wordBreak: "break-word" }}>{username}</h1>
+        <p style={{ fontSize: desktop ? 15 : 12, color: dark ? "rgba(255,255,255,0.7)" : C.textSec, margin: 0, lineHeight: 1.5 }}>{activeCount ? `${activeCount} card${activeCount !== 1 ? "s" : ""} on your watchlist ${activeCount !== 1 ? "have" : "has"} new activity.` : "Find a card you love and set your intent to start."}</p>
       </div>
       {/* tilted photocards */}
       <div style={{ position: "absolute", right: desktop ? 56 : 14, top: "50%", transform: "translateY(-50%)", width: step * 2 + cw, height: ch + 30 }}>
@@ -1135,7 +1162,7 @@ const TrendingCard = ({ item, onClick, big }) => (
       {item.trend === "trending" && <div style={{ position: "absolute", top: 10, right: 10, background: "rgba(255,255,255,0.9)", borderRadius: 20, padding: "2px 8px" }}>
         <span style={{ fontSize: big ? 11 : 9, color: C.green, fontWeight: 700 }}>↑ trending</span>
       </div>}
-      <div style={{ width: big ? 96 : 55, height: big ? 134 : 77, background: "#E0DED8", borderRadius: big ? 8 : 6, border: `1px solid ${C.border}` }} />
+      <div style={{ width: big ? 96 : 55, height: big ? 134 : 77, background: imgBg(item), borderRadius: big ? 8 : 6, border: `1px solid ${C.border}` }} />
     </div>
     <div style={{ padding: big ? "12px 14px 16px" : "8px 10px 12px" }}>
       <p style={{ fontSize: big ? 12 : 10, color: C.textSec, margin: "0 0 2px" }}>{item.group}</p>
@@ -1153,7 +1180,7 @@ const TrendingCard = ({ item, onClick, big }) => (
 const WatchRow = ({ w, onClick }) => (
   <div onClick={onClick} style={{ background: C.surface, borderRadius: 12, padding: "12px 14px", display: "flex", alignItems: "center", gap: 12, cursor: "pointer" }}>
     <div style={{ width: 40, height: 40, background: C.surfaceAlt, borderRadius: 8, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-      <div style={{ width: 24, height: 34, background: "#E0DED8", borderRadius: 4, border: `1px solid ${C.border}` }} />
+      <div style={{ width: 24, height: 34, background: imgBg(w), borderRadius: 4, border: `1px solid ${C.border}` }} />
     </div>
     <div style={{ flex: 1, minWidth: 0 }}>
       <p style={{ fontSize: 13, fontWeight: 600, margin: 0, color: C.text }}>{w.name}</p>
@@ -1191,7 +1218,7 @@ const HomeDesktop = ({ setPage, setSelectedItem, username }) => {
   );
 };
 
-const HomePage = ({ setPage, setSelectedItem, desktop, username = CUR }) => {
+const HomePage = ({ setPage, setSelectedItem, desktop, username = nm(CUR) }) => {
   const homeWatch = useDemo().homeWatch;
   if (desktop) return <HomeDesktop setPage={setPage} setSelectedItem={setSelectedItem} username={username} />;
   const open = (it) => { setSelectedItem(it); setPage("item"); };
@@ -1242,6 +1269,7 @@ const watchItemToItem = (w) => {
   const version = (w.name.match(/ver\. .*$/) || [""])[0];
   return { ...base, id: w.id, name: `${w.member} · ${album} · ${version}`, group: w.group, member: w.member, album, version,
     avgPrice: w.avgPrice, trend: w.trend, inMarket: w.supply, ready: w.ready, interested: w.interested,
+    bidHistory: base.bidHistory.map(v => Math.round((v * w.avgPrice) / base.avgPrice)),
     readyBuyers: base.readyBuyers.map((b, i) => ({ ...b, offer: w.avgPrice + 60 - i * 40 })) };
 };
 
@@ -1294,7 +1322,7 @@ const WatchlistPage = ({ setPage, setSelectedItem, setWatchIntent, goBack }) => 
             <div key={item.id} onClick={() => { setSelectedItem(watchItemToItem(item)); setWatchIntent(item.intent); setPage("item-watch"); }}
               style={{ background: C.surface, borderRadius: 14, padding: "14px 14px", display: "flex", alignItems: "center", gap: 12, cursor: "pointer", border: `1px solid ${C.border}` }}>
               <div style={{ width: 48, height: 48, background: C.surfaceAlt, borderRadius: 10, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-                <div style={{ width: 28, height: 40, background: "#E0DED8", borderRadius: 5, border: `1px solid ${C.border}` }} />
+                <div style={{ width: 28, height: 40, background: imgBg(item), borderRadius: 5, border: `1px solid ${C.border}` }} />
               </div>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 2 }}>
@@ -1472,7 +1500,7 @@ const BuyListingsPage = ({ item, goBack, navigate, setSelectedListing }) => {
           /* No listings state */
           <div style={{ textAlign: "center", padding: "52px 20px 32px" }}>
             <div style={{ width: 72, height: 100, background: C.surfaceAlt, borderRadius: 10, border: `1px solid ${C.border}`, margin: "0 auto 20px", display: "flex", alignItems: "center", justifyContent: "center" }}>
-              <div style={{ width: 42, height: 60, background: "#E0DED8", borderRadius: 6, border: `1px solid ${C.border}` }} />
+              <div style={{ width: 42, height: 60, background: imgBg(item), borderRadius: 6, border: `1px solid ${C.border}` }} />
             </div>
             <p style={{ fontSize: 17, fontWeight: 700, margin: "0 0 8px", color: C.text }}>No listings yet</p>
             <p style={{ fontSize: 13, color: C.textSec, margin: "0 0 28px", lineHeight: 1.6 }}>Nobody is selling this item right now. Set your intent and we'll notify you when a seller appears.</p>
@@ -1738,7 +1766,7 @@ const NewListingPage = ({ item, goBack, onPublish }) => {
                   const sel = card && card.id === r.id;
                   return (
                     <div key={r.id} onClick={() => setCard(r)} style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 16px", cursor: "pointer", background: sel ? C.greenLight : "transparent", borderBottom: i < results.length - 1 ? `1px solid ${C.borderLight}` : "none" }}>
-                      <div style={{ width: 34, height: 48, borderRadius: 5, background: "#E0DED8", border: `1px solid ${C.border}`, flexShrink: 0 }} />
+                      <div style={{ width: 34, height: 48, borderRadius: 5, background: imgBg(r), border: `1px solid ${C.border}`, flexShrink: 0 }} />
                       <div style={{ flex: 1 }}>
                         <p style={{ fontSize: 14, fontWeight: 600, margin: 0 }}>{r.member} · {r.album}</p>
                         <p style={{ fontSize: 11, color: C.textSec, margin: "2px 0 0" }}>{r.group} › {r.member} › {r.album} › {r.version}</p>
@@ -1918,7 +1946,7 @@ const PurchaseHistoryPage = ({ purchases, goBack }) => (
       {purchases.map(p => (
         <div key={p.id} style={{ background: C.surface, borderRadius: 14, border: `1px solid ${C.border}`, padding: 14, display: "flex", gap: 12, alignItems: "center" }}>
           <div style={{ width: 52, height: 52, background: C.surfaceAlt, borderRadius: 10, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-            <div style={{ width: 30, height: 42, background: "#E0DED8", borderRadius: 5, border: `1px solid ${C.border}` }} />
+            <div style={{ width: 30, height: 42, background: imgBg(p), borderRadius: 5, border: `1px solid ${C.border}` }} />
           </div>
           <div style={{ flex: 1, minWidth: 0 }}>
             <p style={{ fontSize: 13, fontWeight: 700, margin: 0, lineHeight: 1.3 }}>{p.name}</p>
@@ -2152,14 +2180,14 @@ const ProfilePage = ({ setPage, listings: MY_LISTINGS_DATA }) => {
       <h2 style={{ fontSize: 24, fontWeight: 700, margin: "0 0 20px", letterSpacing: -0.4 }}>Profile</h2>
       <div style={{ background: C.surface, borderRadius: 16, padding: "20px 16px", marginBottom: 16 }}>
         <div style={{ display: "flex", gap: 14, alignItems: "center", marginBottom: 20 }}>
-          <div style={{ width: 56, height: 56, borderRadius: "50%", background: C.purpleLight, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16, fontWeight: 700, color: C.purple }}>{USERS[CUR].initials}</div>
+          <div style={{ width: 56, height: 56, borderRadius: "50%", background: C.purpleLight, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16, fontWeight: 700, color: C.purple }}>{ini(CUR)}</div>
           <div>
-            <p style={{ fontSize: 17, fontWeight: 700, margin: 0 }}>{CUR}</p>
+            <p style={{ fontSize: 17, fontWeight: 700, margin: 0 }}>{nm(CUR)}</p>
             <p style={{ fontSize: 12, color: C.textSec, margin: "4px 0 0" }}>{isYJ ? "⭐ 4.9 · 24 trades · Verified ✓" : `New member · ${soldN} trade${soldN !== 1 ? "s" : ""}`}</p>
           </div>
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 10 }}>
-          {[{ l: "Items", v: isYJ ? 24 : 0 }, { l: "Sold", v: isYJ ? 12 + soldN - 1 : soldN }, { l: "Folders", v: isYJ ? 4 : 0 }].map(s => (
+          {[{ l: "Items", v: isYJ ? 24 : 0 }, { l: "Sold", v: isYJ ? 12 + soldN - 1 : soldN }, { l: "Folders", v: isYJ ? dx.folders.length : dx.folders.filter(f => f.custom).length }].map(s => (
             <div key={s.l} style={{ background: C.surfaceAlt, borderRadius: 10, padding: "12px", textAlign: "center" }}>
               <p style={{ fontSize: 22, fontWeight: 700, margin: 0 }}>{s.v}</p>
               <p style={{ fontSize: 11, color: C.textSec, margin: "3px 0 0" }}>{s.l}</p>
@@ -2171,7 +2199,7 @@ const ProfilePage = ({ setPage, listings: MY_LISTINGS_DATA }) => {
         { icon: "🤍", label: "My Watchlist", sub: `${dx.watchItems.length} items · ${dx.watchItems.filter(i=>i.intent==="ready").length} ready to buy`, action: () => setPage("watchlist") },
         { icon: "📦", label: "My Listings", sub: `${MY_LISTINGS_DATA.filter(l => l.status === "active").length} active`, action: () => setPage("my-listings") },
         { icon: "📋", label: "Purchase History", sub: null, action: () => setPage("purchase-history") },
-        { icon: "⚙", label: "Settings", sub: null, action: null },
+        { icon: "⚙", label: "Settings", sub: "Name, home background, demo", action: () => setPage("settings") },
       ].map((item, i, arr) => (
         <button key={item.label} onClick={item.action}
           style={{ width: "100%", display: "flex", alignItems: "center", gap: 14, padding: "14px 16px", background: C.surface, border: "none", borderBottom: `1px solid ${C.borderLight}`, cursor: "pointer", textAlign: "left", fontFamily: "inherit", borderRadius: i === 0 ? "12px 12px 0 0" : i === arr.length-1 ? "0 0 12px 12px" : 0 }}>
@@ -2281,7 +2309,7 @@ const SeeAllPage = ({ goBack, setSelectedItem, navigate, collBgPreset, collBgPho
                 <StatusDot status={item.status} size={10} />
               </div>
               <div style={{ background: "rgba(0,0,0,0.05)", aspectRatio: "3/4", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                <div style={{ width: "60%", height: "75%", background: "#E0DED8", borderRadius: 6, border: `1px solid ${C.border}` }} />
+                <div style={{ width: "60%", height: "75%", background: imgBg(item), borderRadius: 6, border: `1px solid ${C.border}` }} />
               </div>
               <div style={{ padding: "8px 8px 10px" }}>
                 <p style={{ fontSize: 10, color: textSecOnBg, margin: "0 0 2px" }}>{item.group} · {item.member}</p>
@@ -2433,7 +2461,7 @@ const MyListingsPage = ({ goBack, listings: MY_LISTINGS_DATA, setListings, onVie
             <div key={listing.id} style={{ background: C.surface, borderRadius: 14, border: `1px solid ${C.border}`, overflow: "hidden" }}>
               <div style={{ display: "flex", gap: 12, padding: "14px 14px 10px" }}>
                 <div style={{ width: 52, height: 52, background: C.surfaceAlt, borderRadius: 10, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-                  <div style={{ width: 30, height: 42, background: listing.front ? `center / cover no-repeat url(${listing.front})` : "#E0DED8", borderRadius: 5, border: `1px solid ${C.border}` }} />
+                  <div style={{ width: 30, height: 42, background: listing.front ? `center / cover no-repeat url(${listing.front})` : imgBg(listing), borderRadius: 5, border: `1px solid ${C.border}` }} />
                 </div>
                 <div style={{ flex: 1 }}>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 3 }}>
@@ -2446,7 +2474,7 @@ const MyListingsPage = ({ goBack, listings: MY_LISTINGS_DATA, setListings, onVie
                     <span style={{ fontSize: 11, color: C.orange }}>● {listing.interested} interested</span>
                     <span style={{ fontSize: 11, color: C.green }}>● {listing.ready} ready</span>
                   </div>
-                  {listing.buyer && <p style={{ fontSize: 12, fontWeight: 600, color: listing.status === "pending" ? C.orange : C.textSec, margin: "6px 0 0" }}>{listing.status === "pending" ? `${listing.buyer} bought this. Confirm the sale.` : `Sold to ${listing.buyer}`}</p>}
+                  {listing.buyer && <p style={{ fontSize: 12, fontWeight: 600, color: listing.status === "pending" ? C.orange : C.textSec, margin: "6px 0 0" }}>{listing.status === "pending" ? `${nm(listing.buyer)} bought this. Confirm the sale.` : `Sold to ${nm(listing.buyer)}`}</p>}
                 </div>
               </div>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "10px 14px", borderTop: `1px solid ${C.borderLight}` }}>
@@ -2484,6 +2512,128 @@ const MyListingsPage = ({ goBack, listings: MY_LISTINGS_DATA, setListings, onVie
     </div>
   );
 };
+
+// ─── Page: SETTINGS ───────────────────────────────────────────────────────
+const SettingsPage = ({ goBack, onReset }) => {
+  const dx = useDemo();
+  const [name, setName] = useState(nm(CUR));
+  const [savedName, setSavedName] = useState(false);
+  const [confirmReset, setConfirmReset] = useState(false);
+  const fileRef = useRef(null);
+  const clean = name.trim();
+  const canSave = clean.length > 0 && clean.length <= 20 && clean !== nm(CUR);
+  const label = { fontSize: 11, fontWeight: 700, color: C.textSec, letterSpacing: 0.8, margin: "0 0 8px" };
+  const box = { background: C.surface, borderRadius: 14, border: `1px solid ${C.border}`, padding: 16 };
+  const hb = dx.homeBg;
+  return (
+    <div style={{ background: C.bg, minHeight: "100vh", paddingBottom: 90 }}>
+      <BackHeader title="Settings" sub={`Signed in as ${nm(CUR)}`} goBack={goBack} />
+      <div style={{ padding: 16, display: "flex", flexDirection: "column", gap: 20 }}>
+        <div>
+          <p style={label}>USERNAME</p>
+          <div style={{ ...box, display: "flex", gap: 10, alignItems: "center" }}>
+            <input value={name} maxLength={20} onChange={e => { setName(e.target.value); setSavedName(false); }}
+              style={{ flex: 1, minWidth: 0, padding: "10px 12px", borderRadius: 10, border: `1px solid ${C.border}`, background: C.bg, fontSize: 14, fontFamily: "inherit", outline: "none" }} />
+            <button disabled={!canSave} onClick={() => { dx.setProfile({ name: clean }); setSavedName(true); }}
+              style={{ padding: "10px 18px", borderRadius: 10, border: "none", background: canSave ? C.text : C.border, color: canSave ? "#fff" : C.textTert, fontSize: 13, fontWeight: 700, cursor: canSave ? "pointer" : "default", fontFamily: "inherit" }}>Save</button>
+          </div>
+          <p style={{ fontSize: 12, color: savedName ? C.green : C.textTert, margin: "6px 2px 0" }}>{savedName ? "Saved. Your new name shows everywhere." : "Up to 20 characters."}</p>
+        </div>
+
+        <div>
+          <p style={label}>HOME BACKGROUND</p>
+          <div style={box}>
+            <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+              {Object.entries(HERO_PRESETS).map(([k, v]) => {
+                const on = !hb.photo && hb.preset === k;
+                return (
+                  <button key={k} onClick={() => dx.setProfile({ homeBg: { preset: k, photo: null } })} style={{ background: "none", border: "none", padding: 0, cursor: "pointer", fontFamily: "inherit", textAlign: "center" }}>
+                    <span style={{ display: "block", width: 56, height: 40, borderRadius: 10, background: v.bg, border: `3px solid ${on ? C.text : "transparent"}`, boxShadow: `inset 0 0 0 1px ${C.border}` }} />
+                    <span style={{ fontSize: 11, color: on ? C.text : C.textSec, fontWeight: on ? 700 : 500 }}>{v.label}</span>
+                  </button>
+                );
+              })}
+              <button onClick={() => fileRef.current && fileRef.current.click()} style={{ background: "none", border: "none", padding: 0, cursor: "pointer", fontFamily: "inherit", textAlign: "center" }}>
+                <span style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 56, height: 40, borderRadius: 10, background: hb.photo ? `center / cover no-repeat url(${hb.photo})` : C.surfaceAlt, border: hb.photo ? `3px solid ${C.text}` : `1.5px dashed ${C.border}`, boxSizing: "border-box", fontSize: 16 }}>{hb.photo ? "" : "📷"}</span>
+                <span style={{ fontSize: 11, color: hb.photo ? C.text : C.textSec, fontWeight: hb.photo ? 700 : 500 }}>My photo</span>
+              </button>
+              <input ref={fileRef} type="file" accept="image/*" style={{ display: "none" }}
+                onChange={e => { const f = e.target.files && e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = ev => shrinkImage(ev.target.result, 1200).then(photo => dx.setProfile({ homeBg: { preset: hb.preset, photo } })); r.readAsDataURL(f); e.target.value = ""; }} />
+            </div>
+            <div style={{ marginTop: 16 }}>
+              <HomeHero desktop={false} username={nm(CUR)} activeCount={dx.homeWatch.length} />
+            </div>
+            {hb.photo && <button onClick={() => dx.setProfile({ homeBg: { preset: hb.preset, photo: null } })} style={{ marginTop: 10, background: "none", border: "none", padding: 0, fontSize: 12, fontWeight: 600, color: C.textSec, cursor: "pointer", fontFamily: "inherit" }}>Remove photo</button>}
+          </div>
+        </div>
+
+        <div>
+          <p style={label}>DEMO</p>
+          <div style={box}>
+            <p style={{ fontSize: 13, color: C.textSec, margin: "0 0 12px", lineHeight: 1.6 }}>Clear all listings, orders, notifications, folders and settings created in this demo, for both users.</p>
+            {!confirmReset ? (
+              <button onClick={() => setConfirmReset(true)} style={{ padding: "10px 18px", borderRadius: 10, border: `1px solid ${C.orange}`, background: C.surface, color: C.orange, fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>Reset demo</button>
+            ) : (
+              <div style={{ display: "flex", gap: 8 }}>
+                <button onClick={() => setConfirmReset(false)} style={{ padding: "10px 18px", borderRadius: 10, border: `1px solid ${C.border}`, background: C.surface, color: C.text, fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>Cancel</button>
+                <button onClick={onReset} style={{ padding: "10px 18px", borderRadius: 10, border: "none", background: C.orange, color: "#fff", fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>Yes, reset</button>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// ─── Page: NEW FOLDER ─────────────────────────────────────────────────────
+const NewFolderPage = ({ goBack }) => {
+  const dx = useDemo();
+  const [name, setName] = useState("");
+  const [picked, setPicked] = useState([]);
+  const ok = name.trim().length > 0 && picked.length > 0;
+  const label = { fontSize: 11, fontWeight: 700, color: C.textSec, letterSpacing: 0.8, margin: "0 0 8px" };
+  return (
+    <div style={{ background: C.bg, minHeight: "100vh", paddingBottom: 170 }}>
+      <BackHeader title="New folder" sub="Name it, then pick cards from your collection" goBack={goBack} />
+      <div style={{ padding: 16, display: "flex", flexDirection: "column", gap: 18 }}>
+        <div>
+          <p style={label}>FOLDER NAME</p>
+          <input value={name} maxLength={24} onChange={e => setName(e.target.value)} placeholder="e.g. Wonbin favourites"
+            style={{ width: "100%", boxSizing: "border-box", padding: "12px 14px", borderRadius: 12, border: `1px solid ${C.border}`, background: C.surface, fontSize: 14, fontFamily: "inherit", outline: "none" }} />
+        </div>
+        <div>
+          <p style={label}>CARDS · {picked.length} SELECTED</p>
+          <div style={{ display: "grid", gridTemplateColumns: DESK ? "repeat(auto-fill, minmax(130px, 1fr))" : "1fr 1fr 1fr", gap: 10 }}>
+            {ALL_ITEMS.map(it => {
+              const on = picked.includes(it.id);
+              return (
+                <div key={it.id} onClick={() => setPicked(on ? picked.filter(x => x !== it.id) : [...picked, it.id])}
+                  style={{ background: C.surface, borderRadius: 12, border: `2px solid ${on ? C.green : C.border}`, overflow: "hidden", cursor: "pointer", position: "relative" }}>
+                  <div style={{ position: "absolute", top: 6, right: 6, width: 20, height: 20, borderRadius: "50%", background: on ? C.green : "rgba(255,255,255,0.9)", border: `1.5px solid ${on ? C.green : C.border}`, color: "#fff", fontSize: 12, display: "flex", alignItems: "center", justifyContent: "center" }}>{on ? "✓" : ""}</div>
+                  <div style={{ background: C.surfaceAlt, aspectRatio: "3/4", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                    <div style={{ width: "60%", height: "75%", background: imgBg(it), borderRadius: 6, border: `1px solid ${C.border}` }} />
+                  </div>
+                  <div style={{ padding: "6px 8px 8px" }}>
+                    <p style={{ fontSize: 10, color: C.textSec, margin: 0 }}>{it.group} · {it.member}</p>
+                    <p style={{ fontSize: 12, fontWeight: 700, margin: "2px 0 0", lineHeight: 1.25 }}>{it.name}</p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+      <div style={{ position: "absolute", bottom: NAV_H, left: 0, right: 0, padding: "12px 16px", background: C.bg, borderTop: `1px solid ${C.border}` }}>
+        <button disabled={!ok} onClick={() => { dx.addFolder(name.trim(), picked); goBack(); }}
+          style={{ width: "100%", padding: "14px", background: ok ? C.text : C.border, border: "none", borderRadius: 12, fontSize: 15, fontWeight: 700, color: ok ? "#fff" : C.textTert, cursor: ok ? "pointer" : "default", fontFamily: "inherit" }}>
+          {ok ? `Create folder · ${picked.length} card${picked.length !== 1 ? "s" : ""}` : "Add a name and pick at least one card"}
+        </button>
+      </div>
+    </div>
+  );
+};
+
 export default function App() {
   const isDesktop = useIsDesktop();
   NAV_H = isDesktop ? 0 : 72;
@@ -2498,6 +2648,10 @@ export default function App() {
   useEffect(() => { try { window.localStorage.setItem(DEMO_KEY, JSON.stringify(demo)); } catch (e) { /* storage full or blocked */ } }, [demo]);
   const user = demo.user;
   CUR = user;
+  const profiles = demo.profiles || {};
+  NAMES = Object.fromEntries(Object.keys(USERS).map(u => [u, (profiles[u] && profiles[u].name) || u]));
+  CARD_IMG = {};
+  [...demo.listings].filter(l => l.front).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).forEach(l => { const k = ckey(l); if (!CARD_IMG[k]) CARD_IMG[k] = l.front; });
   const other = otherOf(user);
   const [newListing, setNewListing] = useState(null);
   const [selectedBuyer, setSelectedBuyer] = useState(null);
@@ -2510,24 +2664,33 @@ export default function App() {
   // ── derived demo data for the current user ──
   const liveActive = (itemId) => demo.listings.filter(l => l.itemId === itemId && l.status === "active" && l.createdAt && l.seller !== user);
   const myListings = demo.listings.filter(l => l.seller === user).map(l => (l.createdAt ? { ...l, listedDays: Math.floor((Date.now() - l.createdAt) / 86400000) } : l));
-  const purchases = [...demo.orders.filter(o => o.buyer === user), ...(user === "yujin" ? PURCHASES_DATA : [])];
+  const purchases = [...demo.orders.filter(o => o.buyer === user).map(o => ({ ...o, seller: nm(o.seller) })), ...(user === "yujin" ? PURCHASES_DATA : [])];
   const watchItems = (() => {
     const live = demo.intents[user] || {};
     const base = user === "yujin" ? WATCHLIST_ITEMS.map(w => (live[w.id] ? { ...w, intent: live[w.id].level } : w)) : [];
     const extra = Object.values(live).filter(x => !base.some(b => b.id === x.row.id)).map(x => ({ ...x.row, intent: x.level }));
     return [...extra, ...base].map(w => ({ ...w, supply: w.supply + liveActive(w.id).length }));
   })();
-  const homeWatch = user === "yujin" ? HOME_WATCH : watchItems.slice(0, 3).map(w => {
+  const homeWatch = watchItems.map(w => {
     const it = watchItemToItem(w);
-    return { name: it.name, group: w.group, item: it, change: INTENT_CONFIG[w.intent].label, up: true, note: `${w.supply} listing${w.supply !== 1 ? "s" : ""} · avg. $${w.avgPrice.toLocaleString()}` };
-  });
+    const pc = priceChange(it);
+    const sign = pc.diff > 0 ? "+" : pc.diff < 0 ? "-" : "";
+    return { name: it.name, group: w.group, item: it, abs: Math.abs(pc.pct),
+      change: pc.diff ? `${sign}$${Math.abs(pc.diff).toLocaleString()}` : "No change", up: pc.diff >= 0,
+      note: pc.diff ? `${sign}${Math.abs(pc.pct)}% vs 7 days ago · avg. $${it.avgPrice.toLocaleString()}` : `Same as 7 days ago · avg. $${it.avgPrice.toLocaleString()}` };
+  }).sort((x, y) => y.abs - x.abs).slice(0, 5);
+  const myFolders = ((demo.folders || {})[user] || []).map(f => ({ id: f.id, name: f.name, custom: true, items: ALL_ITEMS.filter(i => f.itemIds.includes(i.id)) }));
+  const folders = [...COLLECTION_FOLDERS, ...myFolders];
+  const homeBg = (profiles[user] && profiles[user].homeBg) || { preset: "blush", photo: null };
+  const setProfile = (patch) => setDemo(d => ({ ...d, profiles: { ...(d.profiles || {}), [d.user]: { ...((d.profiles || {})[d.user] || {}), ...patch } } }));
   const staticCount = { trades: 2, watchlist: 5, system: 0 };
   const seen = (demo.seen && demo.seen[user]) || {};
   const liveUnread = (type) => (demo.notes[user] || []).filter(n => n.type === type && n.unread).length;
   const badge = (type) => (liveUnread(type) + (user === "yujin" && !seen[type] ? staticCount[type] : 0)) || null;
   const inboxBadge = ["trades", "watchlist", "system"].reduce((n, t) => n + (badge(t) || 0), 0);
   const dx = {
-    user, watchItems, homeWatch, badge,
+    user, watchItems, homeWatch, badge, folders, homeBg, setProfile,
+    addFolder: (name, itemIds) => setDemo(d => ({ ...d, folders: { ...(d.folders || {}), [d.user]: [...((d.folders || {})[d.user] || []), { id: `F-${Date.now()}`, name, itemIds }] } })),
     activity: (type) => {
       const live = (demo.notes[user] || []).filter(n => n.type === type).map(n => ({ text: n.text, time: relTime(n.ts), unread: n.unread }));
       const st = user === "yujin" ? (ACTIVITY_DATA[type] ? ACTIVITY_DATA[type].items : []).map(n => ({ ...n, unread: n.unread && !seen[type] }))
@@ -2539,7 +2702,7 @@ export default function App() {
       seen: { ...(d.seen || {}), [d.user]: { ...((d.seen || {})[d.user] || {}), [type]: true } } })),
     saveIntent: (item, level, offer) => setDemo(d => ({ ...d, intents: { ...d.intents, [d.user]: { ...(d.intents[d.user] || {}),
       [item.id]: { level, offer: Number(offer) || null, row: rowFromItem(item, level) } } } })),
-    liveFor: (item) => (item ? liveActive(item.id).map(l => ({ id: l.id, seller: l.seller, initials: USERS[l.seller].initials, color: USERS[l.seller].bg, textColor: USERS[l.seller].fg,
+    liveFor: (item) => (item ? liveActive(item.id).map(l => ({ id: l.id, seller: nm(l.seller), sellerId: l.seller, initials: ini(l.seller), color: USERS[l.seller].bg, textColor: USERS[l.seller].fg,
       trades: 0, rating: "New", condition: l.condition, price: l.price, note: l.note, front: l.front, back: l.back, live: true })) : []),
   };
   // item as others see it: static listings plus live ones
@@ -2549,7 +2712,7 @@ export default function App() {
     if (!it || intentLevel(demo, other, it.id) !== "ready") return it;
     const live = demo.intents[other] && demo.intents[other][it.id];
     const offer = (live && live.offer) || it.avgPrice;
-    return { ...it, ready: (it.ready || 0) + 1, readyBuyers: [{ initials: USERS[other].initials, user: other, trades: 0, joined: 2026, location: "Taipei", offer, live: true }, ...(it.readyBuyers || [])] };
+    return { ...it, ready: (it.ready || 0) + 1, readyBuyers: [{ initials: ini(other), user: nm(other), uid: other, trades: 0, joined: 2026, location: "Taipei", offer, live: true }, ...(it.readyBuyers || [])] };
   };
 
   const setMyListings = (fn) => setDemo(d => {
@@ -2560,7 +2723,7 @@ export default function App() {
       const o = cur.find(x => x.id === n.id);
       if (o && o.status === "pending" && n.status === "sold" && o.buyer && USERS[o.buyer]) {
         nd = { ...nd, orders: nd.orders.map(or => (or.listingId === o.id ? { ...or, status: "Confirmed" } : or)) };
-        nd = notify(nd, o.buyer, "trades", `${d.user} confirmed the sale of ${o.name}. It will ship soon.`);
+        nd = notify(nd, o.buyer, "trades", `${nm(d.user)} confirmed the sale of ${o.name}. It will ship soon.`);
       }
     });
     return nd;
@@ -2581,11 +2744,11 @@ export default function App() {
       let nd = d;
       const L = lid ? d.listings.find(l => l.id === lid) : null;
       const name = L ? L.name : it.name;
-      if (lid) nd = { ...nd, listings: nd.listings.map(l => (l.id === lid ? { ...l, status: "sold", price: b.offer, buyer: b.live ? b.user : l.buyer } : l)) };
-      else nd = { ...nd, listings: [{ id: `L-${Date.now()}`, itemId: it.id, name: it.name, group: it.group, seller: d.user, price: b.offer, status: "sold", buyer: b.live ? b.user : null, watching: it.watching || 0, interested: it.interested || 0, ready: it.ready || 0, createdAt: Date.now() }, ...nd.listings] };
+      if (lid) nd = { ...nd, listings: nd.listings.map(l => (l.id === lid ? { ...l, status: "sold", price: b.offer, buyer: b.live ? b.uid : l.buyer } : l)) };
+      else nd = { ...nd, listings: [{ id: `L-${Date.now()}`, itemId: it.id, name: it.name, group: it.group, seller: d.user, price: b.offer, status: "sold", buyer: b.live ? b.uid : null, watching: it.watching || 0, interested: it.interested || 0, ready: it.ready || 0, createdAt: Date.now() }, ...nd.listings] };
       if (b.live) {
-        nd = { ...nd, orders: [{ id: `O-${Date.now()}`, listingId: lid, name, seller: d.user, buyer: b.user, condition: (L && L.condition) || "A", date: todayStr(), ship: "To be arranged", total: b.offer, status: "Confirmed" }, ...nd.orders] };
-        nd = notify(nd, b.user, "trades", `${d.user} accepted your Ready to Buy offer: ${name} for $${b.offer.toLocaleString()}.`);
+        nd = { ...nd, orders: [{ id: `O-${Date.now()}`, listingId: lid, name, seller: d.user, buyer: b.uid, condition: (L && L.condition) || "A", date: todayStr(), ship: "To be arranged", total: b.offer, status: "Confirmed" }, ...nd.orders] };
+        nd = notify(nd, b.uid, "trades", `${nm(d.user)} accepted your Ready to Buy offer: ${name} for $${b.offer.toLocaleString()}.`);
       }
       return nd;
     });
@@ -2597,10 +2760,10 @@ export default function App() {
     const l = selectedListing;
     const it = selectedItem;
     setDemo(d => {
-      let nd = { ...d, orders: [{ id: `O-${Date.now()}`, listingId: l.live ? l.id : null, name: it.name, seller: l.seller, buyer: d.user, condition: l.condition, date: todayStr(), ship: o.ship, total: o.total, status: "Paid" }, ...d.orders] };
+      let nd = { ...d, orders: [{ id: `O-${Date.now()}`, listingId: l.live ? l.id : null, name: it.name, seller: l.sellerId || l.seller, buyer: d.user, condition: l.condition, date: todayStr(), ship: o.ship, total: o.total, status: "Paid" }, ...d.orders] };
       if (l.live) {
         nd = { ...nd, listings: nd.listings.map(x => (x.id === l.id ? { ...x, status: "pending", buyer: d.user } : x)) };
-        nd = notify(nd, l.seller, "trades", `${d.user} bought your ${it.name} for $${l.price.toLocaleString()}. Confirm the sale in My Listings.`);
+        nd = notify(nd, l.sellerId, "trades", `${nm(d.user)} bought your ${it.name} for $${l.price.toLocaleString()}. Confirm the sale in My Listings.`);
       }
       return nd;
     });
@@ -2613,7 +2776,7 @@ export default function App() {
       let nd = { ...d, listings: [{ id: `L-${ts}`, itemId: c.id, name: c.name, group: c.group, seller: d.user, price: l.price, condition: l.cond, note: l.note, ships: l.ships, front: l.front, back: l.back, status: "active", watching: c.watching || 0, interested: c.interested || 0, ready: c.ready || 0, createdAt: ts }, ...d.listings] };
       const o = otherOf(d.user);
       const lv = intentLevel(d, o, c.id);
-      if (lv === "considering" || lv === "ready") nd = notify(nd, o, "watchlist", `New listing: ${c.name} at $${l.price.toLocaleString()} from ${d.user}.`);
+      if (lv === "considering" || lv === "ready") nd = notify(nd, o, "watchlist", `New listing: ${c.name} at $${l.price.toLocaleString()} from ${nm(d.user)}.`);
       return nd;
     });
     setHistory(h => [...h.filter(p => p !== "new-listing" && p !== "new-listing-blank" && p !== "sell-buyers" && p !== "item"), "listed"]);
@@ -2671,6 +2834,8 @@ export default function App() {
       case "buy-now": return <BuyNowPage item={selectedItem} listing={selectedListing} goBack={goBack} navigate={navigate} />;
       case "checkout": return <CheckoutPage item={selectedItem} listing={selectedListing} goBack={goBack} navigate={navigate} setOrder={placeOrder} />;
       case "purchase-done": return <PurchaseDonePage item={selectedItem} listing={selectedListing} order={order} goHome={() => { setHistory(["home"]); setPage("home"); }} />;
+      case "settings": return <SettingsPage goBack={goBack} onReset={resetDemo} />;
+      case "new-folder": return <NewFolderPage goBack={goBack} />;
       case "set-intent": return <SetIntentPage item={selectedItem} goBack={goBack} />;
       case "watchlist": return <WatchlistPage setPage={navigate} setSelectedItem={setSelectedItem} setWatchIntent={setWatchIntent} goBack={goBack} />;
       case "my-listings": return <MyListingsPage goBack={goBack} listings={myListings} setListings={setMyListings} onNew={() => navigate("new-listing-blank")} onViewBuyers={l => { setSelectedItem(itemForListing(l)); setViewListingId(l.id); navigate("view-buyers"); }} />;
@@ -2685,7 +2850,7 @@ export default function App() {
 
   const FULL_PAGES = ["home", "item", "item-watch", "search", "collection", "folder", "see-all"];
   const INBOX_PAGES = ["inbox", "activity", "chat"];
-  const PROFILE_PAGES = ["profile", "watchlist", "my-listings", "purchase-history"];
+  const PROFILE_PAGES = ["profile", "watchlist", "my-listings", "purchase-history", "settings"];
   FRAME_W = !isDesktop ? "min(390px, 100vw)" : FULL_PAGES.includes(page) ? "100vw" : "min(760px, 100vw)";
 
   const pane = (content, extra = {}) => (
