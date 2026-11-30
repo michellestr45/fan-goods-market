@@ -2282,6 +2282,7 @@ const ProfilePage = ({ setPage, listings: MY_LISTINGS_DATA }) => {
         { icon: "🤍", label: "My Watchlist", sub: `${dx.watchItems.length} items · ${dx.watchItems.filter(i=>i.intent==="ready").length} ready to buy`, action: () => setPage("watchlist") },
         { icon: "📦", label: "My Listings", sub: `${MY_LISTINGS_DATA.filter(l => l.status === "active").length} active`, action: () => setPage("my-listings") },
         { icon: "📋", label: "Purchase History", sub: null, action: () => setPage("purchase-history") },
+        { icon: "💰", label: "Sales History", sub: `${soldN} sold · $${MY_LISTINGS_DATA.filter(l => l.status === "sold").reduce((t, l) => t + l.price, 0).toLocaleString()} total`, action: () => setPage("sales-history") },
         { icon: "⚙", label: "Settings", sub: "Name, home background, demo", action: () => setPage("settings") },
       ].map((item, i, arr) => (
         <button key={item.label} onClick={item.action}
@@ -2473,7 +2474,7 @@ const MY_LISTINGS_DATA = [
   { id: "ML1", name: "Wonbin · RIIZE 1st · ver. A", group: "RIIZE", price: 800, status: "active", watching: 73, interested: 47, ready: 12, listedDays: 3 },
   { id: "ML2", name: "Karina · Armageddon · ver. B", group: "aespa", price: 1200, status: "pending", watching: 120, interested: 91, ready: 28, listedDays: 1 },
   { id: "ML3", name: "Haerin · OMG · ver. C", group: "NewJeans", price: 650, status: "active", watching: 48, interested: 22, ready: 5, listedDays: 7 },
-  { id: "ML4", name: "Wonyoung · I've IVE · ver. A", group: "IVE", price: 980, status: "sold", watching: 95, interested: 63, ready: 19, listedDays: 14 },
+  { id: "ML4", name: "Wonyoung · I've IVE · ver. A", group: "IVE", price: 980, status: "sold", buyerName: "ive_wonyoung", watching: 95, interested: 63, ready: 19, listedDays: 14 },
   { id: "ML5", name: "Sungchan · RIIZE 1st · ver. B", group: "RIIZE", price: 620, status: "active", watching: 30, interested: 14, ready: 4, listedDays: 5 },
 ];
 
@@ -2717,6 +2718,43 @@ const NewFolderPage = ({ goBack }) => {
   );
 };
 
+// ─── Page: SALES HISTORY (everything this seller has sold) ────────────────
+const SalesHistoryPage = ({ listings, goBack }) => {
+  const sold = listings.filter(l => l.status === "sold").sort((a, b) => (b.soldAt || 0) - (a.soldAt || 0));
+  const total = sold.reduce((t, l) => t + l.price, 0);
+  return (
+    <div style={{ background: C.bg, minHeight: "100vh", paddingBottom: 90 }}>
+      <BackHeader title="Sales History" sub={`${sold.length} sold`} goBack={goBack} />
+      <div style={{ padding: 16, display: "flex", flexDirection: "column", gap: 10 }}>
+        <div style={{ background: C.text, color: "#fff", borderRadius: 16, padding: "18px 20px", display: "flex", justifyContent: "space-between", alignItems: "flex-end" }}>
+          <div>
+            <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: 0.8, margin: "0 0 6px", color: "rgba(255,255,255,0.65)" }}>TOTAL SOLD</p>
+            <p style={{ fontSize: 30, fontWeight: 800, margin: 0 }}>${total.toLocaleString()}</p>
+          </div>
+          <p style={{ fontSize: 13, margin: 0, color: "rgba(255,255,255,0.75)" }}>{sold.length} card{sold.length !== 1 ? "s" : ""}</p>
+        </div>
+        {sold.length === 0 && <p style={{ fontSize: 13, color: C.textSec, textAlign: "center", margin: "32px 0" }}>Nothing sold yet.</p>}
+        {sold.map(l => {
+          const buyer = (l.buyer && nm(l.buyer)) || l.buyerName;
+          return (
+            <div key={l.id} style={{ background: C.surface, borderRadius: 14, border: `1px solid ${C.border}`, padding: 14, display: "flex", gap: 12, alignItems: "center" }}>
+              <div style={{ width: 52, height: 52, background: C.surfaceAlt, borderRadius: 10, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                <div style={{ width: 30, height: 42, background: l.front ? `center / cover no-repeat url(${l.front})` : imgBg(l), borderRadius: 5, border: `1px solid ${C.border}` }} />
+              </div>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <p style={{ fontSize: 13, fontWeight: 700, margin: 0, lineHeight: 1.3 }}>{l.name}</p>
+                <p style={{ fontSize: 12, color: C.textSec, margin: "3px 0 0" }}>{buyer ? `Sold to ${buyer}` : "Sold"}{l.condition ? ` · Condition ${l.condition}` : ""}</p>
+                {l.soldAt && <p style={{ fontSize: 11, color: C.textTert, margin: "3px 0 0" }}>{new Date(l.soldAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</p>}
+              </div>
+              <p style={{ fontSize: 16, fontWeight: 800, margin: 0, flexShrink: 0 }}>${l.price.toLocaleString()}</p>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
+
 export default function App() {
   const isDesktop = useIsDesktop();
   NAV_H = isDesktop ? 0 : 72;
@@ -2808,7 +2846,7 @@ export default function App() {
   const setMyListings = (fn) => setDemo(d => {
     const cur = d.listings.filter(l => l.seller === d.user);
     const next = fn(cur);
-    let nd = { ...d, listings: d.listings.map(l => { const n = next.find(x => x.id === l.id); return n ? { ...l, price: n.price, note: n.note, status: n.status } : l; }) };
+    let nd = { ...d, listings: d.listings.map(l => { const n = next.find(x => x.id === l.id); return n ? { ...l, price: n.price, note: n.note, status: n.status, ...(n.status === "sold" && l.status !== "sold" ? { soldAt: Date.now() } : {}) } : l; }) };
     next.forEach(n => {
       const o = cur.find(x => x.id === n.id);
       if (o && o.status === "pending" && n.status === "sold" && o.buyer && USERS[o.buyer]) {
@@ -2838,8 +2876,8 @@ export default function App() {
       let nd = d;
       const L = lid ? d.listings.find(l => l.id === lid) : null;
       const name = L ? L.name : it.name;
-      if (lid) nd = { ...nd, listings: nd.listings.map(l => (l.id === lid ? { ...l, status: "sold", price: b.offer, buyer: b.live ? b.uid : l.buyer } : l)) };
-      else nd = { ...nd, listings: [{ id: `L-${Date.now()}`, itemId: it.id, name: it.name, group: it.group, seller: d.user, price: b.offer, status: "sold", buyer: b.live ? b.uid : null, watching: it.watching || 0, interested: it.interested || 0, ready: it.ready || 0, createdAt: Date.now() }, ...nd.listings] };
+      if (lid) nd = { ...nd, listings: nd.listings.map(l => (l.id === lid ? { ...l, status: "sold", price: b.offer, buyer: b.live ? b.uid : l.buyer, buyerName: b.user, soldAt: Date.now() } : l)) };
+      else nd = { ...nd, listings: [{ id: `L-${Date.now()}`, itemId: it.id, name: it.name, group: it.group, seller: d.user, price: b.offer, status: "sold", buyer: b.live ? b.uid : null, buyerName: b.user, soldAt: Date.now(), watching: it.watching || 0, interested: it.interested || 0, ready: it.ready || 0, createdAt: Date.now() }, ...nd.listings] };
       if (b.live) {
         nd = { ...nd, orders: [{ id: `O-${Date.now()}`, listingId: lid, name, seller: d.user, buyer: b.uid, condition: (L && L.condition) || "A", date: todayStr(), ship: "To be arranged", total: b.offer, status: "Confirmed" }, ...nd.orders] };
         nd = notify(nd, b.uid, "trades", `${nm(d.user)} accepted your Ready to Buy offer: ${name} for $${b.offer.toLocaleString()}.`);
@@ -2944,6 +2982,7 @@ export default function App() {
       case "confirm-buyer": return <ConfirmBuyerPage item={selectedItem} buyer={selectedBuyer} goBack={goBack} onConfirm={confirmSale} />;
       case "sale-done": return <SaleDonePage item={selectedItem} buyer={selectedBuyer} goMyListings={() => { setHistory(["profile", "my-listings"]); setPage("my-listings"); }} />;
       case "purchase-history": return <PurchaseHistoryPage purchases={purchases} goBack={goBack} />;
+      case "sales-history": return <SalesHistoryPage listings={myListings} goBack={goBack} />;
       case "activity": return <ActivityPage key={activityType} type={activityType} goBack={goBack} />;
       case "chat": return <ChatPage key={chatUser} user={chatUser} goBack={goBack} card={chatCard} onCardSent={() => setChatCard(null)} onOpenCard={openChatCard} />;
       case "new-listing-blank": return <NewListingPage item={null} goBack={goBack} onPublish={publishListing} />;
@@ -2968,7 +3007,7 @@ export default function App() {
 
   const FULL_PAGES = ["home", "item", "item-watch", "search", "collection", "folder", "see-all"];
   const INBOX_PAGES = ["inbox", "activity", "chat"];
-  const PROFILE_PAGES = ["profile", "watchlist", "my-listings", "purchase-history", "settings"];
+  const PROFILE_PAGES = ["profile", "watchlist", "my-listings", "purchase-history", "sales-history", "settings"];
   FRAME_W = !isDesktop ? "min(390px, 100vw)" : FULL_PAGES.includes(page) ? "100vw" : "min(760px, 100vw)";
 
   const pane = (content, extra = {}) => (
