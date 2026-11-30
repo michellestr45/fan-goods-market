@@ -26,6 +26,23 @@ const C = {
 // ─── Mock Data ─────────────────────────────────────────────────────────────
 const ITEMS = [
   {
+    id: 7, name: "Seunghan · RIIZE 1st · ver. A", group: "RIIZE", member: "Seunghan",
+    album: "RIIZE 1st", version: "ver. A", releaseDate: "2024.03.15",
+    avgPrice: 800, trend: "normal", inMarket: 0,
+    ready: 9, interested: 34, watching: 52,
+    condition: "S",
+    bidHistory: [740, 750, 760, 755, 770, 780, 790, 800],
+    demandTrend: [8, 10, 14, 18, 22, 25, 28, 30, 31, 33, 34, 34],
+    readyBuyers: [
+      { initials: "SC", user: "starcard99", trades: 14, joined: 2023, offer: 820, location: "Taoyuan" },
+      { initials: "NJ", user: "nj_collector", trades: 12, joined: 2023, offer: 790, location: "Tainan" },
+    ],
+    similar: [
+      { price: 620, label: "ver. B" }, { price: 760, label: "ver. C" },
+      { price: 580, label: "ver. D" }, { price: 800, label: "ver. A" },
+    ],
+  },
+  {
     id: 1, name: "Wonbin · RIIZE 1st · ver. A", group: "RIIZE", member: "Wonbin",
     album: "RIIZE 1st", version: "ver. A", releaseDate: "2024.03.15",
     avgPrice: 800, trend: "trending", inMarket: 0,
@@ -882,13 +899,17 @@ const InboxPage = ({ setPage, openActivity, openChat }) => {
     { id: "system", label: "System", icon: "🔔", badge: dx.badge("system"), color: "#E8F0FB", iconBg: "#C8D8F5" },
   ];
 
-  const messages = CUR !== "yujin" ? [] : [
+  const last = dx.chatMsgs[dx.chatMsgs.length - 1];
+  const liveConv = last ? [{ id: dx.other, initials: ini(dx.other), color: USERS[dx.other].bg, textColor: USERS[dx.other].fg, user: nm(dx.other),
+    msg: (last.from === CUR ? "You: " : "") + last.text, time: relTime(last.ts), unread: dx.chatUnread > 0 }] : [];
+  const staticMsgs = CUR !== "yujin" ? [] : [
     { initials: "KM", color: "#E8EAF6", textColor: C.blue, user: "kim_merch", msg: "Ok sounds good, I'll transfer now", time: "2m ago", unread: true },
     { initials: "SY", color: "#E8F4EE", textColor: C.green, user: "soyeon_fan", msg: "Is the condition really A? Can you send ...", time: "1h ago", unread: true },
     { initials: "PJ", color: "#FDF0E6", textColor: C.orange, user: "pjcollects", msg: "Sure, let me check my collection first", time: "3h ago", unread: false },
     { initials: "YR", color: "#F4EBF9", textColor: C.purple, user: "yerin_cards", msg: "Thanks for the trade!", time: "Yesterday", unread: false },
     { initials: "MJ", color: "#F0F0EF", textColor: C.textSec, user: "mj_riize_fan", msg: "Do you have the ver. C as well?", time: "2 days ago", unread: false },
   ];
+  const messages = [...liveConv, ...staticMsgs];
 
   return (
     <div style={{ background: C.bg, minHeight: "100vh", paddingBottom: 90 }}>
@@ -920,7 +941,7 @@ const InboxPage = ({ setPage, openActivity, openChat }) => {
         <p style={{ fontSize: 12, fontWeight: 700, color: C.textSec, letterSpacing: 0.8, margin: "0 0 10px" }}>MESSAGES</p>
         <div style={{ display: "flex", flexDirection: "column" }}>
           {messages.map((m, i) => (
-            <div key={m.user} onClick={() => openChat(m.user)} style={{ display: "flex", gap: 12, padding: "14px 0", borderBottom: i < messages.length - 1 ? `1px solid ${C.borderLight}` : "none", alignItems: "center", cursor: "pointer" }}>
+            <div key={m.user} onClick={() => openChat(m.id || m.user)} style={{ display: "flex", gap: 12, padding: "14px 0", borderBottom: i < messages.length - 1 ? `1px solid ${C.borderLight}` : "none", alignItems: "center", cursor: "pointer" }}>
               <div style={{ width: 42, height: 42, borderRadius: "50%", background: m.color, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 13, fontWeight: 700, color: m.textColor, flexShrink: 0 }}>
                 {m.initials}
               </div>
@@ -955,7 +976,13 @@ const USERS = {
 };
 let CUR = "yujin"; // current demo user (set by App)
 const DEMO_KEY = "fgm-demo-v1";
-const freshDemo = () => ({ user: "yujin", listings: MY_LISTINGS_DATA.map(l => ({ ...l, seller: "yujin" })), intents: { yujin: {}, minji: {} }, notes: { yujin: [], minji: [] }, seen: { yujin: {}, minji: {} }, orders: [] });
+const freshDemo = () => ({ user: "yujin", listings: [demoSeedListing(), ...MY_LISTINGS_DATA.map(l => ({ ...l, seller: "yujin" }))], chats: {}, chatRead: { yujin: 0, minji: 0 }, seedV: 2, intents: { yujin: {}, minji: {} }, notes: { yujin: [], minji: [] }, seen: { yujin: {}, minji: {} }, orders: [] });
+const svgUrl = (svg) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg).replace(/\(/g, "%28").replace(/\)/g, "%29").replace(/'/g, "%27")}`;
+const DEMO_FRONT = svgUrl('<svg xmlns="http://www.w3.org/2000/svg" width="330" height="510" viewBox="0 0 330 510"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#CDBBE6"/><stop offset="1" stop-color="#F4C9B4"/></linearGradient></defs><rect width="330" height="510" rx="22" fill="url(#g)"/><circle cx="165" cy="200" r="78" fill="#fff" fill-opacity="0.45"/><rect x="95" y="290" width="140" height="150" rx="70" fill="#fff" fill-opacity="0.45"/><text x="28" y="476" font-family="Helvetica, Arial, sans-serif" font-size="30" font-weight="700" fill="#fff">SEUNGHAN</text><text x="28" y="56" font-family="Helvetica, Arial, sans-serif" font-size="20" font-weight="700" fill="#fff" letter-spacing="3">RIIZE</text></svg>');
+const DEMO_BACK = svgUrl('<svg xmlns="http://www.w3.org/2000/svg" width="330" height="510" viewBox="0 0 330 510"><rect width="330" height="510" rx="22" fill="#F3EEE8"/><rect x="18" y="18" width="294" height="474" rx="14" fill="none" stroke="#D9CCE8" stroke-width="3"/><text x="165" y="245" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="34" font-weight="800" fill="#8B6FA8" letter-spacing="4">RIIZE</text><text x="165" y="285" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="18" fill="#8B6FA8">1st · ver. A</text></svg>');
+const demoSeedListing = () => ({ id: "L-demo-seunghan", itemId: 7, name: "Seunghan · RIIZE 1st · ver. A", group: "RIIZE", seller: "minji", price: 780, condition: "S",
+  note: "Pulled from my own album, kept in a sleeve since day one.", ships: ["711"], front: DEMO_FRONT, back: DEMO_BACK, status: "active", watching: 52, interested: 34, ready: 9, createdAt: Date.now() });
+const chatKey = (a, b) => [a, b].sort().join("|");
 const otherOf = (u) => (u === "yujin" ? "minji" : "yujin");
 const todayStr = () => new Date().toLocaleDateString("en-US", { month: "short", day: "numeric" });
 const notify = (d, to, type, text) => ({ ...d, notes: { ...d.notes, [to]: [{ id: `N-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, type, text, ts: Date.now(), unread: true }, ...(d.notes[to] || [])] } });
@@ -969,7 +996,7 @@ const rowFromItem = (it, level) => ({ id: it.id, group: it.group, member: it.mem
 const loadDemo = () => {
   try {
     const raw = window.localStorage.getItem(DEMO_KEY);
-    if (raw) { const d = JSON.parse(raw); if (d && d.user && USERS[d.user]) return { ...freshDemo(), ...d }; }
+    if (raw) { const d = JSON.parse(raw); if (d && d.user && USERS[d.user]) { const m = { ...freshDemo(), ...d }; if (!d.seedV) { m.listings = [demoSeedListing(), ...(d.listings || [])]; m.seedV = 2; } return m; } }
   } catch (e) { /* storage unavailable */ }
   return freshDemo();
 };
@@ -1026,10 +1053,10 @@ const DemoSwitcher = ({ user, onSwitch, onReset }) => {
   const [confirmReset, setConfirmReset] = useState(false);
   const u = USERS[user];
   const pos = DESK
-    ? { right: 24, bottom: 24 }
+    ? { right: 152, top: 10 }
     : { right: "calc(50vw - min(195px, 50vw) + 12px)", top: 10 };
   return (
-    <div style={{ position: "fixed", zIndex: 300, ...pos, display: "flex", flexDirection: DESK ? "column-reverse" : "column", alignItems: "flex-end", gap: 8 }}>
+    <div style={{ position: "fixed", zIndex: 300, ...pos, display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 8 }}>
       <button onClick={() => { setOpen(o => !o); setConfirmReset(false); }}
         style={{ display: "flex", alignItems: "center", gap: 8, padding: DESK ? "8px 14px 8px 8px" : "5px 10px 5px 5px", borderRadius: 99, border: `1px solid ${C.border}`, background: C.surface, boxShadow: "0 6px 20px rgba(26,25,23,0.14)", cursor: "pointer", fontFamily: "inherit" }}>
         <span style={{ width: DESK ? 28 : 22, height: DESK ? 28 : 22, borderRadius: "50%", background: u.bg, color: u.fg, fontSize: DESK ? 11 : 9, fontWeight: 800, display: "flex", alignItems: "center", justifyContent: "center" }}>{ini(user)}</span>
@@ -1428,7 +1455,7 @@ const SellBuyersPage = ({ item, goBack, navigate, onChoose, fromListing }) => {
 };
 
 // ─── Page: BUY LISTINGS ───────────────────────────────────────────────────
-const BuyListingsPage = ({ item, goBack, navigate, setSelectedListing }) => {
+const BuyListingsPage = ({ item, goBack, navigate, setSelectedListing, openChat }) => {
   const live = useDemo().liveFor(item);
 
   const MOCK_LISTINGS = item ? [
@@ -1477,7 +1504,7 @@ const BuyListingsPage = ({ item, goBack, navigate, setSelectedListing }) => {
                   </div>
                   {/* Actions */}
                   <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", borderTop: `1px solid ${C.borderLight}` }}>
-                    <button onClick={() => navigate("inbox")}
+                    <button onClick={() => (l.live && openChat ? openChat(l.sellerId) : navigate("inbox"))}
                       style={{ padding: "12px", background: "none", border: "none", borderRight: `1px solid ${C.borderLight}`, cursor: "pointer", fontSize: 13, fontWeight: 600, color: C.text, fontFamily: "inherit" }}>
                       💬 Message
                     </button>
@@ -2036,13 +2063,23 @@ const CHAT_HISTORY = {
 };
 
 const ChatPage = ({ user, goBack }) => {
-  const [msgs, setMsgs] = useState(CHAT_HISTORY[user] || []);
+  const dx = useDemo();
+  const live = !!USERS[user];
+  const [localMsgs, setLocalMsgs] = useState(CHAT_HISTORY[user] || []);
   const [text, setText] = useState("");
-  const send = () => { if (!text.trim()) return; setMsgs(m => [...m, { me: true, text: text.trim() }]); setText(""); };
+  const msgs = live ? dx.chatMsgs.map(m => ({ me: m.from === CUR, text: m.text })) : localMsgs;
+  useEffect(() => { if (live) dx.markChatRead(); }, [live, dx.chatMsgs.length]);
+  const send = () => {
+    const t = text.trim();
+    if (!t) return;
+    if (live) dx.sendChat(t); else setLocalMsgs(m => [...m, { me: true, text: t }]);
+    setText("");
+  };
   return (
     <div style={{ background: C.bg, minHeight: "100vh", paddingBottom: 170 }}>
-      <BackHeader title={user} goBack={goBack} />
+      <BackHeader title={live ? nm(user) : user} sub={live ? "Messages are shared between the two demo users" : undefined} goBack={goBack} />
       <div style={{ padding: 16, display: "flex", flexDirection: "column", gap: 8 }}>
+        {msgs.length === 0 && <p style={{ fontSize: 13, color: C.textSec, textAlign: "center", margin: "24px 0" }}>Say hi to {nm(user)} about the card.</p>}
         {msgs.map((m, i) => (
           <div key={i} style={{ alignSelf: m.me ? "flex-end" : "flex-start", maxWidth: "75%", padding: "10px 14px", borderRadius: 16, background: m.me ? C.text : C.surface, color: m.me ? "#fff" : C.text, border: m.me ? "none" : `1px solid ${C.border}`, fontSize: 14, lineHeight: 1.45 }}>
             {m.text}
@@ -2687,9 +2724,15 @@ export default function App() {
   const seen = (demo.seen && demo.seen[user]) || {};
   const liveUnread = (type) => (demo.notes[user] || []).filter(n => n.type === type && n.unread).length;
   const badge = (type) => (liveUnread(type) + (user === "yujin" && !seen[type] ? staticCount[type] : 0)) || null;
-  const inboxBadge = ["trades", "watchlist", "system"].reduce((n, t) => n + (badge(t) || 0), 0);
+  const chatMsgs = (demo.chats || {})[chatKey(user, other)] || [];
+  const chatReadAt = (demo.chatRead || {})[user] || 0;
+  const chatUnread = chatMsgs.filter(m => m.from === other && m.ts > chatReadAt).length;
+  const inboxBadge = ["trades", "watchlist", "system"].reduce((n, t) => n + (badge(t) || 0), 0) + chatUnread;
   const dx = {
     user, watchItems, homeWatch, badge, folders, homeBg, setProfile,
+    other, chatMsgs, chatUnread,
+    sendChat: (text) => setDemo(d => { const k = chatKey(d.user, otherOf(d.user)); return { ...d, chats: { ...(d.chats || {}), [k]: [...((d.chats || {})[k] || []), { from: d.user, text, ts: Date.now() }] } }; }),
+    markChatRead: () => setDemo(d => ({ ...d, chatRead: { ...(d.chatRead || {}), [d.user]: Date.now() } })),
     addFolder: (name, itemIds) => setDemo(d => ({ ...d, folders: { ...(d.folders || {}), [d.user]: [...((d.folders || {})[d.user] || []), { id: `F-${Date.now()}`, name, itemIds }] } })),
     activity: (type) => {
       const live = (demo.notes[user] || []).filter(n => n.type === type).map(n => ({ text: n.text, time: relTime(n.ts), unread: n.unread }));
@@ -2821,7 +2864,7 @@ export default function App() {
       case "folder": return <FolderPage folder={selectedFolder} goBack={goBack} collBgPreset={collBgPreset} collBgPhoto={collBgPhoto} collPhotoZoom={collPhotoZoom} collPhotoY={collPhotoY} collPhotoOpacity={collPhotoOpacity} />;
       case "see-all": return <SeeAllPage goBack={goBack} setSelectedItem={setSelectedItem} navigate={navigate} collBgPreset={collBgPreset} collBgPhoto={collBgPhoto} collPhotoZoom={collPhotoZoom} collPhotoY={collPhotoY} collPhotoOpacity={collPhotoOpacity} />;
       case "sell-buyers": return <SellBuyersPage item={withLiveBuyer(selectedItem)} goBack={goBack} navigate={navigate} onChoose={b => chooseBuyer(b, null)} />;
-      case "buy-listings": return <BuyListingsPage item={selectedItem} goBack={goBack} navigate={navigate} setSelectedListing={setSelectedListing} />;
+      case "buy-listings": return <BuyListingsPage item={selectedItem} goBack={goBack} navigate={navigate} setSelectedListing={setSelectedListing} openChat={u => { setChatUser(u); navigate("chat"); }} />;
       case "view-buyers": return <SellBuyersPage item={withLiveBuyer(selectedItem)} goBack={goBack} navigate={navigate} fromListing onChoose={b => chooseBuyer(b, viewListingId)} />;
       case "confirm-buyer": return <ConfirmBuyerPage item={selectedItem} buyer={selectedBuyer} goBack={goBack} onConfirm={confirmSale} />;
       case "sale-done": return <SaleDonePage item={selectedItem} buyer={selectedBuyer} goMyListings={() => { setHistory(["profile", "my-listings"]); setPage("my-listings"); }} />;
