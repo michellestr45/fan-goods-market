@@ -1505,7 +1505,7 @@ const BuyListingsPage = ({ item, goBack, navigate, setSelectedListing, openChat 
                   </div>
                   {/* Actions */}
                   <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", borderTop: `1px solid ${C.borderLight}` }}>
-                    <button onClick={() => (l.live && openChat ? openChat(l.sellerId, { itemId: item.id, listingId: l.id, name: item.name, price: l.price, condition: l.condition, front: l.front }) : navigate("inbox"))}
+                    <button onClick={() => (openChat ? openChat(chatTarget(l), listingCard(item, l)) : navigate("inbox"))}
                       style={{ padding: "12px", background: "none", border: "none", borderRight: `1px solid ${C.borderLight}`, cursor: "pointer", fontSize: 13, fontWeight: 600, color: C.text, fontFamily: "inherit" }}>
                       💬 Message
                     </button>
@@ -1562,7 +1562,7 @@ const BackHeader = ({ title, sub, goBack }) => (
   </div>
 );
 
-const BuyNowPage = ({ item, listing, goBack, navigate }) => {
+const BuyNowPage = ({ item, listing, goBack, navigate, openChat }) => {
   if (!item || !listing) return null;
   const cond = CONDITION_INFO[listing.condition];
   return (
@@ -1623,10 +1623,16 @@ const BuyNowPage = ({ item, listing, goBack, navigate }) => {
 
       {/* Bottom button */}
       <div style={{ position: "absolute", bottom: NAV_H, left: 0, right: 0, padding: "12px 16px", background: C.bg, borderTop: `1px solid ${C.border}` }}>
+        <div style={{ display: "flex", gap: 10 }}>
+        {openChat && <button onClick={() => openChat(chatTarget(listing), listingCard(item, listing))}
+          style={{ flexShrink: 0, padding: "14px 18px", background: C.surface, border: `1.5px solid ${C.border}`, borderRadius: 12, fontSize: 15, fontWeight: 700, color: C.text, cursor: "pointer", fontFamily: "inherit" }}>
+          💬 Message
+        </button>}
         <button onClick={() => navigate("checkout")}
-          style={{ width: "100%", padding: "14px", background: C.green, border: "none", borderRadius: 12, fontSize: 15, fontWeight: 700, color: "#fff", cursor: "pointer", fontFamily: "inherit" }}>
+          style={{ flex: 1, padding: "14px", background: C.green, border: "none", borderRadius: 12, fontSize: 15, fontWeight: 700, color: "#fff", cursor: "pointer", fontFamily: "inherit" }}>
           Buy for ${listing.price.toLocaleString()}
         </button>
+        </div>
       </div>
     </div>
   );
@@ -2063,13 +2069,18 @@ const CHAT_HISTORY = {
   ],
 };
 
+const listingCard = (item, l) => ({ itemId: item.id, listingId: l.id, name: item.name, price: l.price, condition: l.condition, front: l.front,
+  sellerName: l.seller, sellerId: l.sellerId || l.seller, listing: l });
+const chatTarget = (l) => (l.live ? l.sellerId : l.seller);
+
 const ChatCard = ({ card, me, onOpen }) => (
   <div onClick={onOpen} style={{ alignSelf: me ? "flex-end" : "flex-start", width: 260, maxWidth: "80%", background: C.surface, border: `1px solid ${C.border}`, borderRadius: 14, padding: 10, display: "flex", gap: 10, alignItems: "center", cursor: onOpen ? "pointer" : "default" }}>
     <div style={{ width: 44, height: 62, borderRadius: 6, flexShrink: 0, border: `1px solid ${C.border}`, background: card.front ? `center / cover no-repeat url(${card.front})` : imgBg(card) }} />
     <div style={{ minWidth: 0 }}>
+      {card.sellerName && <p style={{ fontSize: 10, fontWeight: 700, color: C.textSec, letterSpacing: 0.8, margin: "0 0 3px" }}>LISTING BY {card.sellerName.toUpperCase()}</p>}
       <p style={{ fontSize: 13, fontWeight: 700, margin: 0, color: C.text, lineHeight: 1.3 }}>{card.name}</p>
       <p style={{ fontSize: 12, color: C.textSec, margin: "3px 0 0" }}>${card.price.toLocaleString()} · Condition {card.condition}</p>
-      {onOpen && <p style={{ fontSize: 11, color: C.green, fontWeight: 600, margin: "3px 0 0" }}>View card ›</p>}
+      {onOpen && <p style={{ fontSize: 11, color: C.green, fontWeight: 600, margin: "3px 0 0" }}>View listing ›</p>}
     </div>
   </div>
 );
@@ -2080,12 +2091,13 @@ const ChatPage = ({ user, goBack, card, onCardSent, onOpenCard }) => {
   const [localMsgs, setLocalMsgs] = useState(CHAT_HISTORY[user] || []);
   const [text, setText] = useState("");
   const msgs = live ? dx.chatMsgs.map(m => ({ me: m.from === CUR, text: m.text, card: m.card })) : localMsgs;
-  const pending = live ? card : null;
+  const pending = card || null;
   useEffect(() => { if (live) dx.markChatRead(); }, [live, dx.chatMsgs.length]);
   const send = () => {
     const t = text.trim();
     if (!t) return;
-    if (live) { dx.sendChat(t, pending); if (pending && onCardSent) onCardSent(); } else setLocalMsgs(m => [...m, { me: true, text: t }]);
+    if (live) dx.sendChat(t, pending); else setLocalMsgs(m => [...m, { me: true, text: t, ...(pending ? { card: pending } : {}) }]);
+    if (pending && onCardSent) onCardSent();
     setText("");
   };
   return (
@@ -2105,7 +2117,7 @@ const ChatPage = ({ user, goBack, card, onCardSent, onOpenCard }) => {
       <div style={{ position: "absolute", bottom: NAV_H, left: 0, right: 0, padding: "10px 16px", background: C.surface, borderTop: `1px solid ${C.border}`, display: "flex", flexWrap: "wrap", gap: 8 }}>
         {pending && (
           <div style={{ width: "100%" }}>
-            <p style={{ fontSize: 11, fontWeight: 700, color: C.textSec, letterSpacing: 0.8, margin: "0 0 6px" }}>THIS CARD WILL BE SENT WITH YOUR MESSAGE</p>
+            <p style={{ fontSize: 11, fontWeight: 700, color: C.textSec, letterSpacing: 0.8, margin: "0 0 6px" }}>YOU'RE MESSAGING ABOUT THIS LISTING</p>
             <div style={{ display: "flex" }}><ChatCard card={pending} me={false} onOpen={null} /></div>
           </div>
         )}
@@ -2849,6 +2861,17 @@ export default function App() {
     setHistory(h => [...h.filter(p => p !== "new-listing" && p !== "new-listing-blank" && p !== "sell-buyers" && p !== "item"), "listed"]);
     setPage("listed");
   };
+  // open the listing attached to a message (or the card page if it is no longer for sale)
+  const openChatCard = (c) => {
+    const it = ITEMS.find(i => i.id === c.itemId);
+    if (!it) return;
+    setSelectedItem(it);
+    const l = c.listing;
+    const stored = l && l.live ? demo.listings.find(x => x.id === l.id) : null;
+    const forSale = l && (!l.live || (stored && stored.status === "active"));
+    if (forSale && (l.sellerId || l.seller) !== user) { setSelectedListing(l); navigate("buy-now"); }
+    else navigate("item");
+  };
   const resetNav = () => { setHistory(["home"]); setPage("home"); setSelectedItem(null); setSelectedListing(null); setSelectedBuyer(null); };
   const switchUser = (u) => { setDemo(d => ({ ...d, user: u })); resetNav(); };
   const resetDemo = () => { setDemo(freshDemo()); resetNav(); };
@@ -2894,11 +2917,11 @@ export default function App() {
       case "sale-done": return <SaleDonePage item={selectedItem} buyer={selectedBuyer} goMyListings={() => { setHistory(["profile", "my-listings"]); setPage("my-listings"); }} />;
       case "purchase-history": return <PurchaseHistoryPage purchases={purchases} goBack={goBack} />;
       case "activity": return <ActivityPage key={activityType} type={activityType} goBack={goBack} />;
-      case "chat": return <ChatPage key={chatUser} user={chatUser} goBack={goBack} card={chatCard} onCardSent={() => setChatCard(null)} onOpenCard={c => { const it = ITEMS.find(i => i.id === c.itemId); if (it) { setSelectedItem(it); navigate("item"); } }} />;
+      case "chat": return <ChatPage key={chatUser} user={chatUser} goBack={goBack} card={chatCard} onCardSent={() => setChatCard(null)} onOpenCard={openChatCard} />;
       case "new-listing-blank": return <NewListingPage item={null} goBack={goBack} onPublish={publishListing} />;
       case "new-listing": return <NewListingPage item={selectedItem} goBack={goBack} onPublish={publishListing} />;
       case "listed": return <ListedPage listing={newListing} goMyListings={() => { setHistory(["profile", "my-listings"]); setPage("my-listings"); }} />;
-      case "buy-now": return <BuyNowPage item={selectedItem} listing={selectedListing} goBack={goBack} navigate={navigate} />;
+      case "buy-now": return <BuyNowPage item={selectedItem} listing={selectedListing} goBack={goBack} navigate={navigate} openChat={(u, card) => { setChatUser(u); setChatCard(card || null); navigate("chat"); }} />;
       case "checkout": return <CheckoutPage item={selectedItem} listing={selectedListing} goBack={goBack} navigate={navigate} setOrder={placeOrder} />;
       case "purchase-done": return <PurchaseDonePage item={selectedItem} listing={selectedListing} order={order} goHome={() => { setHistory(["home"]); setPage("home"); }} />;
       case "settings": return <SettingsPage goBack={goBack} onReset={resetDemo} />;
